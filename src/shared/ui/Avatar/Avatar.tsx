@@ -5,7 +5,7 @@ import avatarPlaceholder from '../../assets/icons/avatar-placeholder.svg'
 import styles from './Avatar.module.css'
 
 interface AvatarProps {
-  src?: string
+  src: string | null
   alt: string
   size?: 's' | 'm' | 'l'
 }
