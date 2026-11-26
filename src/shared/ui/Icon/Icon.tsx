@@ -20,6 +20,8 @@ export type IconName =
   | 'leaf'
   | 'heart-filled'
   | 'eye'
+  | 'google'
+  | 'apple'
 interface IconProps {
   name: IconName
   className?: string
