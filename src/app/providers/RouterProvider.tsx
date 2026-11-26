@@ -16,11 +16,14 @@ const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 
 export function AppRouter() {
   return (
-    <ErrorBoundary fallbackRender={() => (
+    <ErrorBoundary fallbackRender={({ resetErrorBoundary }) => (
       <BrowserRouter>
         <Routes>
           <Route element={<MainLayout />}>
-            <Route path="*" element={<ServerErrorPage onHome={() => window.location.assign(ROUTES.HOME)} />} />
+            <Route path="*" element={<ServerErrorPage onHome={() => {
+              window.history.replaceState(null, '', ROUTES.HOME)
+              resetErrorBoundary()
+            }} />} />
           </Route>
         </Routes>
       </BrowserRouter>

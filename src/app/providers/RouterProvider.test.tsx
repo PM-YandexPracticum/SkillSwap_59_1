@@ -41,6 +41,9 @@ describe('error pages', () => {
     render(<AppRouter />)
 
     expect(await screen.findByRole('heading', { name: 'На сервере произошла ошибка' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'На главную' })).toBeInTheDocument()
+    state.shouldThrow = false
+    fireEvent.click(screen.getByRole('button', { name: 'На главную' }))
+    expect(await screen.findByRole('heading', { name: 'Каталог' })).toBeInTheDocument()
+    expect(window.location.pathname).toBe('/')
   })
 })
