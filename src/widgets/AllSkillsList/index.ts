@@ -1,0 +1,1 @@
+export { AllSkillsList } from './AllSkillsList'

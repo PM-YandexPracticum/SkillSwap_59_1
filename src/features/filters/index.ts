@@ -1,0 +1,2 @@
+export { default as filtersReducer } from './model/filtersSlice'
+export * from './model/filtersSlice'
