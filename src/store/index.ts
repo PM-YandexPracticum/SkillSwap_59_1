@@ -2,6 +2,7 @@ import { configureStore } from '@reduxjs/toolkit'
 import { citiesReducer } from '@/entities/city'
 import { categoriesReducer, skillsReducer } from '@/entities/skill'
 import { usersReducer } from '@/entities/user'
+import { filtersReducer } from '@/features/filters'
 // Импортируй свои slice'ы здесь по мере их создания:
 // import authReducer from '@/features/auth/model/authSlice'
 
@@ -10,6 +11,7 @@ export const store = configureStore({
     cities: citiesReducer,
     categories: categoriesReducer,
     users: usersReducer,
+    filters: filtersReducer,
     skills: skillsReducer,
     // auth: authReducer,
   },
