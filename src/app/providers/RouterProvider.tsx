@@ -1,8 +1,10 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { ROUTES } from '@/shared/lib/constants';
 import { MainLayout } from '@/app/layouts/MainLayout';
 import { AuthLayout } from '@/app/layouts/AuthLayout';
+import ServerErrorPage from '@/pages/ServerErrorPage';
 
 const CatalogPage = lazy(() => import('@/pages/CatalogPage'));
 const SkillPage = lazy(() => import('@/pages/SkillPage'));
@@ -14,11 +16,24 @@ const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 
 export function AppRouter() {
   return (
+    <ErrorBoundary fallbackRender={({ resetErrorBoundary }) => (
+      <BrowserRouter>
+        <Routes>
+          <Route element={<MainLayout />}>
+            <Route path="*" element={<ServerErrorPage onHome={() => {
+              window.history.replaceState(null, '', ROUTES.HOME)
+              resetErrorBoundary()
+            }} />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    )}>
     <BrowserRouter>
       <Suspense fallback={<div>Загрузка...</div>}>
         <Routes>
           <Route element={<MainLayout />}>
             <Route path={ROUTES.HOME} element={<CatalogPage />} />
+            <Route path={ROUTES.SERVER_ERROR} element={<ServerErrorPage />} />
             <Route path={ROUTES.SKILL} element={<SkillPage />} />
             <Route path={ROUTES.FAVORITES} element={<FavoritesPage />} />
 
@@ -37,5 +52,6 @@ export function AppRouter() {
         </Routes>
       </Suspense>
     </BrowserRouter>
+    </ErrorBoundary>
   );
 }

@@ -1,5 +1,6 @@
 export const ROUTES = {
   HOME: '/',
+  SERVER_ERROR: '/500',
   SKILL: '/skill/:id',
   PROFILE: '/profile',
   FAVORITES: '/favorites',
