@@ -65,6 +65,27 @@ describe('UserCard', () => {
     ).toHaveAttribute('src', defaultProps.avatarUrl)
   })
 
+
+  it('отображает описание пользователя, если оно передано', () => {
+    const description = 'Увлекаюсь фотографией и люблю путешествовать.'
+
+    render(<UserCard {...defaultProps} description={description} />)
+
+    expect(screen.getByText(description)).toBeInTheDocument()
+  })
+
+  it('не отображает описание, если оно не передано', () => {
+    render(<UserCard {...defaultProps} />)
+
+    expect(screen.getAllByRole('paragraph')).toHaveLength(1)
+  })
+
+  it('не отображает описание при пустой строке', () => {
+    render(<UserCard {...defaultProps} description="" />)
+
+    expect(screen.getAllByRole('paragraph')).toHaveLength(1)
+  })
+
   it('отображает навык преподавания', () => {
     render(<UserCard {...defaultProps} />)
 
@@ -134,6 +155,67 @@ describe('UserCard', () => {
     await user.click(screen.getByRole('button', { name: 'Нравится' }))
 
     expect(onLikeClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('скрывает сердечко и количество лайков при showLikeButton=false', () => {
+    render(<UserCard {...defaultProps} showLikeButton={false} />)
+
+    expect(screen.queryByRole('button', { name: 'Нравится' })).not.toBeInTheDocument()
+    expect(screen.queryByText('12')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Подробнее' })).toBeInTheDocument()
+  })
+
+  it('скрывает кнопку Подробнее при showDetailsButton=false', () => {
+    render(<UserCard {...defaultProps} showDetailsButton={false} />)
+
+    expect(screen.queryByRole('button', { name: 'Подробнее' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Нравится' })).toBeInTheDocument()
+  })
+
+  it('отображает обе кнопки по умолчанию', () => {
+    render(<UserCard {...defaultProps} />)
+
+    expect(screen.getByRole('button', { name: 'Нравится' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Подробнее' })).toBeInTheDocument()
+  })
+
+  it('отображает карточку с описанием без обеих кнопок', () => {
+    const description = 'Увлекаюсь фотографией.'
+
+    render(
+      <UserCard
+        {...defaultProps}
+        description={description}
+        showLikeButton={false}
+        showDetailsButton={false}
+      />,
+    )
+
+    expect(screen.getByText(description)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Нравится' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Подробнее' })).not.toBeInTheDocument()
+    expect(screen.queryByText('12')).not.toBeInTheDocument()
+  })
+
+  it('отображает заголовки каталога по умолчанию', () => {
+    render(<UserCard {...defaultProps} />)
+
+    expect(screen.getByRole('heading', { name: 'Может научить:' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Хочет научиться:' })).toBeInTheDocument()
+  })
+
+  it('отображает заголовки каталога при variant=catalog', () => {
+    render(<UserCard {...defaultProps} variant="catalog" />)
+
+    expect(screen.getByRole('heading', { name: 'Может научить:' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Хочет научиться:' })).toBeInTheDocument()
+  })
+
+  it('отображает заголовки без двоеточий при variant=skill', () => {
+    render(<UserCard {...defaultProps} variant="skill" />)
+
+    expect(screen.getByRole('heading', { name: 'Может научить' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Хочет научиться' })).toBeInTheDocument()
   })
 
   it('вызывает onDetailsClick при клике по кнопке Подробнее', async () => {
