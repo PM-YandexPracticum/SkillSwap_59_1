@@ -67,6 +67,16 @@
   --space-40: 40px;
   --space-60: 60px;
 
+  /* Sizes */
+  --size-xs: 16px;
+  --size-sm: 24px;
+  --size-md: 32px;
+  --size-lg: 40px;
+  --size-xl: 48px;
+  --size-2xl: 56px;
+  --size-3xl: 64px;
+  --size-4xl: 72px;
+
   /* Typography */
   --font-sans: 'Roboto', sans-serif;
   --font-heading: 'Jost', sans-serif;
