@@ -2,14 +2,21 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: calc(var(--space-md) + var(--space-xs));
+  gap: var(--space-20);
   width: 100%;
   min-width: 0;
   min-height: 368px;
-  padding: calc(var(--space-md) + var(--space-xs));
+  padding: var(--space-20);
   border-radius: var(--radius-lg);
   background-color: var(--color-bg-secondary);
   color: var(--color-text);
+}
+
+.cardSkill {
+  min-height: auto;
+  justify-content: flex-start;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
 }
 
 .header {
@@ -19,28 +26,15 @@
   position: relative;
 }
 
-.avatar,
-.avatarPlaceholder {
-  width: 100px;
-  height: 100px;
-  flex-shrink: 0;
-  border-radius: 50%;
-}
-
-.avatar {
-  object-fit: cover;
-}
-
-.avatarPlaceholder {
-  background-color: var(--color-bg);
-}
-
 .userInfo {
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
   flex: 1;
   min-width: 0;
+}
+
+.userInfoWithLikes {
   padding-top: var(--space-lg);
 }
 
@@ -51,6 +45,13 @@
   line-height: 24px;
   letter-spacing: -0.011em;
   overflow-wrap: anywhere;
+}
+
+.cardSkill .name {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-medium);
+  line-height: 28px;
 }
 
 .subtitle {
@@ -71,18 +72,6 @@
   gap: var(--space-xs);
 }
 
-.likeButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-text);
-}
-
-.heartIcon {
-  width: var(--space-lg);
-  height: var(--space-lg);
-}
-
 .likesCount {
   font-family: var(--font-sans);
   font-size: 12px;
@@ -90,10 +79,27 @@
   line-height: 16px;
 }
 
+.description {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-regular);
+  line-height: 24px;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+
+.cardSkill .header + .description {
+  margin-top: calc(-1 * var(--space-xs));
+}
+
 .skillSection {
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
+}
+
+.cardSkill .skillSection {
+  gap: var(--space-14);
 }
 
 .sectionTitle {
@@ -111,6 +117,11 @@
   gap: var(--space-xs);
 }
 
+.cardSkill .tags {
+  gap: var(--space-sm);
+}
+
 .detailsButton {
   width: 100%;
+  border: none;
 }
