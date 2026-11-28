@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it} from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { configureStore } from '@reduxjs/toolkit';
+import { Provider } from 'react-redux';
 
 import { ROUTES } from '@/shared/lib/constants';
 import { Header } from './Header';
@@ -9,6 +11,38 @@ import { Header } from './Header';
 const mockUser = {
   name: 'Олег',
   avatarUrl: '/images/avatars/user_1.jpg',
+};
+
+// тестовый стор с категориями для проверки выпадающего меню AllSkillsList
+const createTestStore = () =>
+  configureStore({
+    reducer: {
+      categories: () => ({
+        items: [
+          {
+            id: '1',
+            name: 'Бизнес и карьера',
+            color: '#EEE7F7',
+            icon: 'briefcase',
+            subcategories: [{ id: '1-1', name: 'Управление командой' }],
+          },
+        ],
+        loading: false,
+        error: null,
+      }),
+    },
+  });
+
+const renderHeaderWithStore = (user?: { name: string; avatarUrl?: string | null } | null) => {
+  const store = createTestStore();
+
+  return render(
+    <Provider store={store}>
+      <MemoryRouter>
+        <Header user={user} />
+      </MemoryRouter>
+    </Provider>
+  );
 };
 
 describe('Проверка работы Header', () => {
@@ -103,5 +137,68 @@ describe('Проверка работы Header', () => {
       screen.getByRole('heading', { name: 'Страница избранного' })
     ).toBeInTheDocument()
   })
-})
+  it('Открывает и закрывает выпадающее меню «Все навыки» по клику и меняет aria-expanded', async () => {
+    const user = userEvent.setup();
+    renderHeaderWithStore();
 
+    const trigger = screen.getByRole('button', { name: 'Все навыки' });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('Бизнес и карьера')).not.toBeInTheDocument();
+
+    // Первый клик открывает выпадашку
+    await user.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Бизнес и карьера')).toBeInTheDocument();
+
+    // Повторный клик закрывает выпадашку
+    await user.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('Бизнес и карьера')).not.toBeInTheDocument();
+  });
+  it('Закрывает выпадающее меню «Все навыки» по клавише Escape', async () => {
+    const user = userEvent.setup();
+    renderHeaderWithStore();
+
+    const trigger = screen.getByRole('button', { name: 'Все навыки' });
+    await user.click(trigger);
+    expect(screen.getByText('Бизнес и карьера')).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('Бизнес и карьера')).not.toBeInTheDocument();
+  });
+  it('Закрывает выпадающее меню «Все навыки» при клике мимо панели', async () => {
+    const user = userEvent.setup();
+    renderHeaderWithStore();
+
+    const trigger = screen.getByRole('button', { name: 'Все навыки' });
+    await user.click(trigger);
+    expect(screen.getByText('Бизнес и карьера')).toBeInTheDocument();
+
+    // Кликаем мимо меню (в поле поиска)
+    await user.click(screen.getByRole('searchbox'));
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('Бизнес и карьера')).not.toBeInTheDocument();
+  });
+  it('Не закрывает выпадающее меню «Все навыки» при клике внутри панели', async () => {
+    const user = userEvent.setup();
+    renderHeaderWithStore();
+
+    const trigger = screen.getByRole('button', { name: 'Все навыки' });
+    await user.click(trigger);
+    await user.click(screen.getByText('Бизнес и карьера'));
+
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Бизнес и карьера')).toBeInTheDocument();
+  });
+  it('Открывает выпадающее меню «Все навыки» для авторизованного пользователя', async () => {
+    const user = userEvent.setup();
+    renderHeaderWithStore(mockUser);
+
+    const trigger = screen.getByRole('button', { name: 'Все навыки' });
+    await user.click(trigger);
+
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Бизнес и карьера')).toBeInTheDocument();
+  });
+})
