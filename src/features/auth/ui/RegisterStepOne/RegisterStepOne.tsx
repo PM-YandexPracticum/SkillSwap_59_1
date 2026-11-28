@@ -121,7 +121,7 @@ export function RegisterStepOne({ onSubmit }: RegisterStepOneProps) {
         <FormInput
           label="Пароль"
           type="password"
-          placeholder="Чернослив"
+          placeholder="Придумайте надежный пароль"
           autoComplete="new-password"
           hint={passwordHint}
           error={errors.password?.message}
