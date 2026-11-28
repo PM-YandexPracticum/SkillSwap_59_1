@@ -1,0 +1,45 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-60);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-secondary);
+}
+
+.socialButtons,
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.form button.socialButton {
+  width: 100%;
+  border-color: var(--color-border);
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: var(--space-lg) 0;
+}
+
+.divider::before,
+.divider::after {
+  flex: 1;
+  height: 1px;
+  background: var(--color-primary-hover);
+  content: '';
+}
+
+.submit {
+  width: 100%;
+  margin-top: var(--space-2xl);
+}
+
+.loginLink {
+  align-self: center;
+  margin-top: var(--space-sm);
+  color: var(--color-link);
+}
