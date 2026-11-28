@@ -9,10 +9,14 @@ export interface FormInputProps
   type?: 'text' | 'email' | 'password' | 'number' | 'tel' | 'url'
   placeholder?: string
   error?: string | boolean
+  hint?: string
 }
 // forwardRef нужен для корректной работы с register из react-hook-form
 export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
-  ({ label, type = 'text', placeholder, error, className, id, ...rest }, ref) => {
+  (
+    { label, type = 'text', placeholder, error, hint, className, id, ...rest },
+    ref,
+  ) => {
     // состояние видимости пароля (показываем текст или скрываем точками)
     const [isPasswordVisible, setIsPasswordVisible] = useState(false)
     // генерируем уникальный id для связки <label htmlFor> и <input id>
@@ -24,7 +28,8 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
     const currentType = isPassword && isPasswordVisible ? 'text' : type
     // поле считается в ошибке, если передан boolean true или непустая строка
     const hasError = Boolean(error)
-    const errorMessage = typeof error === 'string' && error.trim().length > 0 ? error : null
+    const errorMessage =
+      typeof error === 'string' && error.trim().length > 0 ? error : null
 
     const togglePasswordVisibility = () => {
       setIsPasswordVisible((prev) => !prev)
@@ -50,7 +55,7 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
             className={styles.input}
             {...rest}
           />
-          
+
           {/* кнопка-глаз рендерится только для поля с типом password */}
           {isPassword && (
             <button
@@ -63,12 +68,14 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
             </button>
           )}
         </div>
-        
-        {/* текст ошибки снизу необязателен и выводится только если передан строкой */}
-        {errorMessage && (
+
+        {/* при ошибке показываем её вместо подсказки */}
+        {errorMessage ? (
           <span role="alert" className={styles.errorText}>
             {errorMessage}
           </span>
+        ) : (
+          hint && <span className={styles.hintText}>{hint}</span>
         )}
       </div>
     )
