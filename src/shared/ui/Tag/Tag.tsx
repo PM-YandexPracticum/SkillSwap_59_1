@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import styles from './Tag.module.css'
 
 type TagProps =
@@ -5,29 +6,24 @@ type TagProps =
       label: string
       variant: 'skill'
       color: string
+      children?: ReactNode
     }
   | {
       label: string
       variant: 'counter'
       color?: never
+      children?: never
     }
 
 export function Tag(props: TagProps) {
-  const { label, variant } = props
+  const { label, variant, children } = props
 
-  const className =
-    variant === 'counter'
-      ? `${styles.tag} ${styles.counter}`
-      : styles.tag
-
-  const style =
-    variant === 'skill'
-      ? { backgroundColor: props.color }
-      : undefined
+  const style = variant === 'skill' ? { backgroundColor: props.color } : undefined
 
   return (
-    <span className={className} style={style}>
-      {label}
-    </span>
+    <div className={`${styles.tag} ${styles[variant]}`} style={style}>
+      <span>{label}</span>
+      {children}
+    </div>
   )
 }
