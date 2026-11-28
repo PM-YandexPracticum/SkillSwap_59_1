@@ -22,6 +22,8 @@ export type IconName =
   | 'eye'
   | 'google'
   | 'apple'
+  | 'gallery-edit'
+  | 'add'
 interface IconProps {
   name: IconName
   className?: string
