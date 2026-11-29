@@ -1,6 +1,10 @@
 import { render, screen, fireEvent } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AppRouter } from './RouterProvider'
+import { configureStore } from '@reduxjs/toolkit'
+import { Provider } from 'react-redux'
+import { authReducer } from '@/features/auth'
+import type { AuthUser } from '@/shared/types'
 
 const state = vi.hoisted(() => ({ shouldThrow: false }))
 
@@ -21,7 +25,9 @@ describe('error pages', () => {
     window.history.pushState({}, '', '/500')
     render(<AppRouter />)
 
-    expect(await screen.findByRole('heading', { name: 'На сервере произошла ошибка' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'На сервере произошла ошибка' }),
+    ).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'На главную' }))
     expect(await screen.findByRole('heading', { name: 'Каталог' })).toBeInTheDocument()
     expect(window.location.pathname).toBe('/')
@@ -40,10 +46,58 @@ describe('error pages', () => {
     window.history.pushState({}, '', '/')
     render(<AppRouter />)
 
-    expect(await screen.findByRole('heading', { name: 'На сервере произошла ошибка' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'На сервере произошла ошибка' }),
+    ).toBeInTheDocument()
     state.shouldThrow = false
     fireEvent.click(screen.getByRole('button', { name: 'На главную' }))
     expect(await screen.findByRole('heading', { name: 'Каталог' })).toBeInTheDocument()
     expect(window.location.pathname).toBe('/')
+  })
+})
+
+describe('protected routes', () => {
+  const authUser: AuthUser = {
+    id: 'user_1',
+    name: 'Олег',
+    email: 'user_1@example.com',
+    token: 'mock_token_user_1',
+  }
+
+  function renderApp(path: string, user: AuthUser | null) {
+    const store = configureStore({
+      reducer: { auth: authReducer },
+      preloadedState: { auth: { user } },
+    })
+
+    window.history.pushState({}, '', path)
+    render(
+      <Provider store={store}>
+        <AppRouter />
+      </Provider>,
+    )
+  }
+
+  it.each(['/profile', '/favorites', '/create'])(
+    'redirects a guest from %s to the login page',
+    async (path) => {
+      renderApp(path, null)
+
+      expect(
+        await screen.findByRole('heading', { name: 'С возвращением в SkillSwap!' }),
+      ).toBeInTheDocument()
+      expect(window.location.pathname).toBe('/login')
+    },
+  )
+
+  it.each([
+    ['/profile', 'ProfilePage'],
+    ['/favorites', 'FavoritesPage'],
+    ['/create', 'CreateSkillPage'],
+  ])('shows %s to an authorized user', async (path, title) => {
+    renderApp(path, authUser)
+
+    expect(await screen.findByRole('heading', { name: title })).toBeInTheDocument()
+    expect(window.location.pathname).toBe(path)
   })
 })

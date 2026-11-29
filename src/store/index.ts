@@ -4,8 +4,7 @@ import { categoriesReducer, skillsReducer } from '@/entities/skill'
 import { usersReducer } from '@/entities/user'
 import { favoritesReducer } from '@/features/favorites';
 import { filtersReducer } from '@/features/filters'
-// Импортируй свои slice'ы здесь по мере их создания:
-// import authReducer from '@/features/auth/model/authSlice'
+import { authReducer } from '@/features/auth'
 
 export const store = configureStore({
   reducer: {
@@ -15,7 +14,7 @@ export const store = configureStore({
     filters: filtersReducer,
     skills: skillsReducer,
     favorites: favoritesReducer,
-    // auth: authReducer,
+    auth: authReducer,
   },
 })
 

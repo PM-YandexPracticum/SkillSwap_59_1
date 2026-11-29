@@ -1,18 +1,19 @@
 .header {
+  position: relative;
   display: flex;
   gap: var(--space-xl);
   align-items: center;
   padding: 40px 36px 24px;
   background-color: var(--color-bg);
 }
-
+ 
 .headerLinks {
   display: flex;
   gap: var(--space-lg);
   align-items: center;
   flex-shrink: 0;
 }
-
+ 
 .link.link {
   padding: 0;
   line-height: normal;
@@ -21,6 +22,26 @@
   background-color: transparent;
   white-space: nowrap;
 }
+ 
+.link svg {
+  transition: transform 0.3s ease;
+}
+ 
+.link[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+ 
+.skillsPanel {
+  position: absolute;
+  top: 94px;
+  left: 36px;
+  z-index: 10;
+  width: 1136px;
+  padding: var(--space-60);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-secondary);
+}
 
 .authButtons {
   display: flex;
@@ -28,3 +49,31 @@
   align-items: center;
   flex-shrink: 0;
 }
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  flex-shrink: 0;
+}
+
+.headerIcons {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-shrink: 0;
+}
+
+.userInfo {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+.userName {
+  color: var(--color-text);
+  font-size: var(--font-size-base);
+  font-family: var(--font-sans);
+  white-space: nowrap;
+}
+

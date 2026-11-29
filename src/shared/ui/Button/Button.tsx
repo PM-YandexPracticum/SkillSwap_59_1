@@ -12,6 +12,9 @@ type ButtonProps = {
   iconPosition?: 'left' | 'right'
   isLabelHidden?: boolean
   type?: 'button' | 'submit'
+  'aria-pressed'?: boolean
+  //пропс для выподающего меню
+  'aria-expanded'?: boolean
 }
 
 export function Button({
@@ -23,6 +26,8 @@ export function Button({
   iconPosition = 'left',
   isLabelHidden = false,
   type = 'button',
+  'aria-pressed': ariaPressed,
+  'aria-expanded': ariaExpanded,
 }: ButtonProps) {
   return (
     <button
@@ -31,6 +36,8 @@ export function Button({
       type={type}
       title={isLabelHidden ? label : undefined}
       aria-label={isLabelHidden ? label : undefined}
+      aria-pressed={ariaPressed}
+      aria-expanded={ariaExpanded}
     >
       {iconName && iconPosition === 'left' && <Icon name={iconName} className={styles.iconSvg} />}
       {!isLabelHidden && <span className={styles.label}>{label}</span>}

@@ -1,0 +1,32 @@
+.stepIndicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-base);
+}
+
+.title {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-medium);
+  line-height: 28px;
+  letter-spacing: -0.011em;
+  text-align: center;
+  color: var(--color-text);
+}
+
+.steps {
+  display: flex;
+  gap: var(--space-md);
+}
+
+.step {
+  width: 60px;
+  height: 4px;
+  border-radius: var(--radius-md);
+  background-color: #e4e8df;
+}
+
+.active {
+  background-color: var(--color-primary);
+}

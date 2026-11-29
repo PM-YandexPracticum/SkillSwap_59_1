@@ -1,0 +1,18 @@
+.page {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+  min-height: 692px;
+}
+
+.indicator {
+  grid-column: 1 / -1;
+}
+
+.stepStub {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-secondary);
+}

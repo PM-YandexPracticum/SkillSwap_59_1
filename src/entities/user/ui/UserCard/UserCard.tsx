@@ -1,7 +1,8 @@
 import { Tag } from '@/shared/ui/Tag'
 import { Button } from '@/shared/ui/Button'
-import { Icon } from '@/shared/ui/Icon'
 import styles from './UserCard.module.css'
+import { Avatar } from '@/shared/ui/Avatar'
+import cn from 'classnames'
 
 type UserCardTag = {
   id: string
@@ -13,10 +14,14 @@ export type UserCardProps = {
   avatarUrl: string | null
   name: string
   subtitle: string
+  description?: string
+  variant?: 'catalog' | 'skill'
   teachTag: UserCardTag
   learnTags: UserCardTag[]
   likesCount: number
   isLiked: boolean
+  showLikeButton?: boolean
+  showDetailsButton?: boolean
   onLikeClick: () => void
   onDetailsClick: () => void
 }
@@ -27,10 +32,14 @@ export function UserCard({
   avatarUrl,
   name,
   subtitle,
+  description,
+  variant = 'catalog',
   teachTag,
   learnTags,
   likesCount,
   isLiked,
+  showLikeButton = true,
+  showDetailsButton = true,
   onLikeClick,
   onDetailsClick,
 }: UserCardProps) {
@@ -38,35 +47,42 @@ export function UserCard({
   const hiddenLearnTagsCount = learnTags.length - visibleLearnTags.length
 
   return (
-    <article className={styles.card}>
+    <article
+      className={cn(styles.card, {
+        [styles.cardSkill]: variant === 'skill',
+      })}
+    >
       <header className={styles.header}>
-        {avatarUrl ? (
-          <img className={styles.avatar} src={avatarUrl} alt={`Аватар пользователя ${name}`} />
-        ) : (
-          <div className={styles.avatarPlaceholder} aria-hidden="true" />
-        )}
+        <Avatar src={avatarUrl} alt={`Аватар пользователя ${name}`} size="m" />
 
-        <div className={styles.userInfo}>
+        <div
+          className={cn(styles.userInfo, {
+            [styles.userInfoWithLikes]: showLikeButton,
+          })}
+        >
           <h3 className={styles.name}>{name}</h3>
           <p className={styles.subtitle}>{subtitle}</p>
         </div>
 
-        <div className={styles.likes}>
-          <button
-            className={styles.likeButton}
-            type="button"
-            aria-label="Нравится"
-            aria-pressed={isLiked}
-            onClick={onLikeClick}
-          >
-            <Icon name={isLiked ? 'heart-filled' : 'heart'} className={styles.heartIcon} />
-          </button>
-          <span className={styles.likesCount}>{likesCount}</span>
-        </div>
+        {showLikeButton && (
+          <div className={styles.likes}>
+            <Button
+              label="Нравится"
+              mode="icon"
+              iconName={isLiked ? 'heart-filled' : 'heart'}
+              isLabelHidden
+              aria-pressed={isLiked}
+              onClick={onLikeClick}
+            />
+            <span className={styles.likesCount}>{likesCount}</span>
+          </div>
+        )}
       </header>
 
+      {description && <p className={styles.description}>{description}</p>}
+
       <section className={styles.skillSection}>
-        <h4 className={styles.sectionTitle}>Может научить:</h4>
+        <h4 className={styles.sectionTitle}>Может научить{variant === 'catalog' ? ':' : ''}</h4>
 
         <div className={styles.tags}>
           <Tag label={teachTag.label} variant="skill" color={teachTag.color} />
@@ -74,7 +90,7 @@ export function UserCard({
       </section>
 
       <section className={styles.skillSection}>
-        <h4 className={styles.sectionTitle}>Хочет научиться:</h4>
+        <h4 className={styles.sectionTitle}>Хочет научиться{variant === 'catalog' ? ':' : ''}</h4>
 
         <div className={styles.tags}>
           {visibleLearnTags.map((tag) => (
@@ -85,12 +101,14 @@ export function UserCard({
         </div>
       </section>
 
-      <Button
-        label="Подробнее"
-        mode="primary"
-        className={styles.detailsButton}
-        onClick={onDetailsClick}
-      />
+      {showDetailsButton && (
+        <Button
+          label="Подробнее"
+          mode="primary"
+          className={styles.detailsButton}
+          onClick={onDetailsClick}
+        />
+      )}
     </article>
   )
 }
