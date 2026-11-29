@@ -1,8 +1,8 @@
-import type { SkillType, User } from '@/shared/types'
+import type { SkillTypeFilter, GenderFilter } from '@/features/filters'
 
-export type TypeFilterValue = SkillType | 'all'
+export type TypeFilterValue = SkillTypeFilter
 
-export type GenderFilterValue = User['gender'] | 'all'
+export type GenderFilterValue = GenderFilter
 
 export type FilterOption<T extends string> = {
   value: T
