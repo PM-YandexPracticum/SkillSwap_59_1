@@ -1,7 +1,8 @@
 import { configureStore } from '@reduxjs/toolkit'
 import { act, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { Provider } from 'react-redux'
-import { RouterProvider, createMemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import type { AuthUser } from '@/shared/types'
 import { authReducer, logout } from '../../model/authSlice'
@@ -14,65 +15,75 @@ const authUser: AuthUser = {
   token: 'mock_token_user_1',
 }
 
+function CurrentPath() {
+  const { pathname } = useLocation()
+
+  return <p data-testid="current-path">{pathname}</p>
+}
+
+function BackButton() {
+  const navigate = useNavigate()
+
+  return <button onClick={() => navigate(-1)}>Назад</button>
+}
+
 function renderRoutes(initialEntries: string[], user: AuthUser | null, initialIndex?: number) {
   const store = configureStore({
     reducer: { auth: authReducer },
     preloadedState: { auth: { user } },
   })
 
-  const router = createMemoryRouter(
-    [
-      { path: '/', element: <h1>Главная</h1> },
-      { path: '/login', element: <h1>Вход</h1> },
-      {
-        element: <PrivateRoute />,
-        children: [{ path: '/private', element: <h1>Закрытая страница</h1> }],
-      },
-    ],
-    { initialEntries, initialIndex },
-  )
-
   render(
     <Provider store={store}>
-      <RouterProvider router={router} />
+      <MemoryRouter initialEntries={initialEntries} initialIndex={initialIndex}>
+        <CurrentPath />
+        <BackButton />
+        <Routes>
+          <Route path="/" element={<h1>Главная</h1>} />
+          <Route path="/login" element={<h1>Вход</h1>} />
+          <Route element={<PrivateRoute />}>
+            <Route path="/private" element={<h1>Закрытая страница</h1>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
     </Provider>,
   )
 
-  return { store, router }
+  return { store }
 }
 
 describe('PrivateRoute', () => {
   it('гость попадает на страницу входа', () => {
-    const { router } = renderRoutes(['/private'], null)
+    renderRoutes(['/private'], null)
 
     expect(screen.getByRole('heading', { name: 'Вход' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Закрытая страница' })).not.toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/login')
+    expect(screen.getByTestId('current-path')).toHaveTextContent('/login')
   })
 
   it('авторизованный пользователь попадает на защищённую страницу', () => {
-    const { router } = renderRoutes(['/private'], authUser)
+    renderRoutes(['/private'], authUser)
 
     expect(screen.getByRole('heading', { name: 'Закрытая страница' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Вход' })).not.toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/private')
+    expect(screen.getByTestId('current-path')).toHaveTextContent('/private')
   })
 
   it('кнопка «назад» не возвращает гостя на защищённую страницу', async () => {
-    const { router } = renderRoutes(['/', '/private'], null, 1)
+    const user = userEvent.setup()
 
-    expect(router.state.location.pathname).toBe('/login')
+    renderRoutes(['/', '/private'], null, 1)
 
-    await act(async () => {
-      await router.navigate(-1)
-    })
+    expect(screen.getByTestId('current-path')).toHaveTextContent('/login')
 
-    expect(router.state.location.pathname).toBe('/')
+    await user.click(screen.getByRole('button', { name: 'Назад' }))
+
+    expect(screen.getByTestId('current-path')).toHaveTextContent('/')
     expect(screen.getByRole('heading', { name: 'Главная' })).toBeInTheDocument()
   })
 
   it('закрывает страницу, когда пользователь выходит из аккаунта', () => {
-    const { store, router } = renderRoutes(['/private'], authUser)
+    const { store } = renderRoutes(['/private'], authUser)
 
     expect(screen.getByRole('heading', { name: 'Закрытая страница' })).toBeInTheDocument()
 
@@ -81,6 +92,6 @@ describe('PrivateRoute', () => {
     })
 
     expect(screen.getByRole('heading', { name: 'Вход' })).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/login')
+    expect(screen.getByTestId('current-path')).toHaveTextContent('/login')
   })
 })
