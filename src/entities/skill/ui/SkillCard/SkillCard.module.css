@@ -1,0 +1,61 @@
+.wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end; 
+  gap: 77px;
+  width: 1020px;
+  height: 444px;
+  padding: 32px 52px 40px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-secondary);
+  box-sizing: border-box;
+}
+
+.rightColumn {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.icons {
+  display: flex;
+  gap: var(--space-md);
+  justify-content: flex-end;
+  padding-bottom: var(--space-lg);
+}
+
+.icon {
+  width: var(--size-sm);
+  height: var(--size-sm);
+}
+
+.aboutSkill {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  height: 324px;  
+}
+
+.title {
+  font-size: var(--size-md);
+  font-weight: var(--font-weight-medium);
+}
+
+.subtitle {
+  font-size: 12px;
+  font-weight: var(--font-weight-regular);
+  color: var(--color-border);
+  padding-top: var(--space-xs);
+  padding-bottom: var(--space-20);
+}
+
+.button {
+  width: 100%;
+  margin-top: auto;
+}
+
+.sliderWrapper {
+  width: 440px;
+  height: 324px;
+}

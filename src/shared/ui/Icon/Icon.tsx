@@ -24,6 +24,8 @@ export type IconName =
   | 'apple'
   | 'gallery-edit'
   | 'add'
+  | 'share'
+  | 'more-square'
 interface IconProps {
   name: IconName
   className?: string
