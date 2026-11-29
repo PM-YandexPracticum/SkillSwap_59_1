@@ -22,6 +22,7 @@ export type IconName =
   | 'eye'
   | 'google'
   | 'apple'
+  | 'calendar'
   | 'gallery-edit'
   | 'add'
   | 'share'
