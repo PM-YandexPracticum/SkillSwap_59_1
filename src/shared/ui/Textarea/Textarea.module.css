@@ -1,0 +1,69 @@
+/* подпись, поле и текст ошибки идут друг под другом */
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  width: 100%;
+}
+
+.label {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text);
+  line-height: 1.5;
+}
+
+/* минимальная высота как на шаге 3, мышкой растягивать нельзя */
+.textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: var(--space-base) var(--space-20);
+  background-color: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-regular);
+  line-height: 1.5;
+  color: var(--color-text);
+  resize: none;
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+}
+
+.textarea::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.textarea:focus {
+  border-color: var(--color-primary);
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* красная рамка при ошибке */
+.textareaError {
+  border-color: var(--color-error);
+}
+
+.textareaError:focus {
+  border-color: var(--color-error);
+  outline-color: var(--color-error);
+}
+
+/* текст ошибки и подсказки под полем */
+.errorText,
+.hintText {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+}
+
+.errorText {
+  color: var(--color-error);
+}
+
+.hintText {
+  color: var(--color-text-secondary);
+}
