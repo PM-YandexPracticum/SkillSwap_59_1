@@ -1,6 +1,8 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import { fetchUsers } from '@/api/users'
 import type { User } from '@/shared/types'
+import { generateId } from '@/shared/lib/helpers'
+import { LOCAL_STORAGE_KEYS } from '@/shared/lib/constants'
 
 export type UsersStatus = 'idle' | 'loading' | 'succeeded' | 'failed'
 
@@ -22,11 +24,32 @@ function getErrorMessage(error: unknown): string {
   return error instanceof Error && error.message ? error.message : LOAD_USERS_ERROR
 }
 
+const concatUsers = async () => {
+  const users = await fetchUsers()
+  const registeredUsers = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEYS.REGISTERED_USERS) || '[]')
+  return [...users, ...registeredUsers]
+
+}
+
 export const loadUsers = createAsyncThunk<User[], void, { rejectValue: string }>(
   'users/loadUsers',
   async (_, { rejectWithValue }) => {
     try {
-      return await fetchUsers()
+      return await concatUsers()
+    } catch (error) {
+      return rejectWithValue(getErrorMessage(error))
+    }
+  },
+)
+
+export const registerUser = createAsyncThunk<User[], User, { rejectValue: string }>(
+  'users/registerUser',
+  async (user, { rejectWithValue }) => {
+    try {
+      const addUserToLocalStorage = { ...user, id: generateId(), likes: 0, createdAt: new Date().toISOString()}
+      const registeredUsers = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEYS.REGISTERED_USERS) || '[]')
+      localStorage.setItem(LOCAL_STORAGE_KEYS.REGISTERED_USERS, JSON.stringify([...registeredUsers, addUserToLocalStorage]))
+      return await concatUsers()
     } catch (error) {
       return rejectWithValue(getErrorMessage(error))
     }
@@ -51,6 +74,19 @@ const usersSlice = createSlice({
         state.status = 'failed'
         state.error = action.payload ?? LOAD_USERS_ERROR
       })
+      .addCase(registerUser.pending, (state) => {
+        state.status = 'loading'
+        state.error = null
+      })
+      .addCase(registerUser.fulfilled, (state, action) => {
+        state.status = 'succeeded'
+        state.items = action.payload
+      })
+      .addCase(registerUser.rejected, (state, action) => {
+        state.status = 'failed'
+        state.error = action.payload ?? LOAD_USERS_ERROR
+      })
+
   },
 })
 
