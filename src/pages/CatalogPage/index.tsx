@@ -9,41 +9,18 @@ import {
   selectSkillsStatus,
 } from '@/entities/skill'
 import { selectUsers, selectUsersStatus, UserCard } from '@/entities/user'
-import {
-  resetFilters,
-  selectActiveFiltersCount,
-  selectFilters,
-  setCityIds,
-  setGender,
-  setSubcategoryIds,
-  setSkillType,
-} from '@/features/filters'
 import { ROUTES } from '@/shared/lib/constants'
 import { Button } from '@/shared/ui/Button'
-import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import { useAppSelector } from '@/store/hooks'
 import { CardsSection } from '@/widgets/CardsSection'
 import { FiltersBar } from '@/widgets/FiltersBar'
-import type { FilterOption, GenderFilterValue, TypeFilterValue } from '@/widgets/FiltersBar'
 
 import { buildCatalogCards, buildCatalogSections } from './model/catalog'
 import type { CatalogCard } from './model/catalog'
 
 import styles from './CatalogPage.module.css'
 
-const typeOptions: FilterOption<TypeFilterValue>[] = [
-  { value: 'all', label: 'Всё' },
-  { value: 'learn', label: 'Хочу научиться' },
-  { value: 'teach', label: 'Могу научить' },
-]
-
-const genderOptions: FilterOption<GenderFilterValue>[] = [
-  { value: 'all', label: 'Не имеет значения' },
-  { value: 'мужской', label: 'Мужской' },
-  { value: 'женский', label: 'Женский' },
-]
-
 export default function CatalogPage() {
-  const dispatch = useAppDispatch()
   const navigate = useNavigate()
 
   const users = useAppSelector(selectUsers)
@@ -55,9 +32,6 @@ export default function CatalogPage() {
   const skillsStatus = useAppSelector(selectSkillsStatus)
   const citiesStatus = useAppSelector(selectCitiesStatus)
   const categoriesStatus = useAppSelector(selectCategoriesStatus)
-
-  const filters = useAppSelector(selectFilters)
-  const activeFiltersCount = useAppSelector(selectActiveFiltersCount)
 
   const statuses = [usersStatus, skillsStatus, citiesStatus, categoriesStatus]
 
@@ -96,25 +70,7 @@ export default function CatalogPage() {
 
   return (
     <div className={styles.catalog}>
-      <FiltersBar
-        typeOptions={typeOptions}
-        categoryOptions={categories}
-        genderOptions={genderOptions}
-        cityOptions={cities}
-        selectedType={filters.skillType}
-        selectedSubcategories={filters.subcategoryIds}
-        selectedGender={filters.gender}
-        selectedCities={filters.cityIds}
-        activeFiltersCount={activeFiltersCount}
-        onTypeChange={(value) => dispatch(setSkillType(value))}
-        onSubcategoriesChange={(value) => dispatch(setSubcategoryIds(value))}
-        onGenderChange={(value) => {
-          // Redux не предусматривает отдельный фильтр «не указан».
-          dispatch(setGender(value === 'не указан' ? 'all' : value))
-        }}
-        onCitiesChange={(value) => dispatch(setCityIds(value))}
-        onReset={() => dispatch(resetFilters())}
-      />
+      <FiltersBar />
 
       <div className={styles.sections}>
         <CardsSection
