@@ -1,0 +1,42 @@
+.wrapper {
+  position: relative;
+  display: inline-grid; 
+}
+
+.uploadButton.uploadButton {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  border-radius: 100%;
+  padding: 0; 
+}
+
+.uploadButtonProfile.uploadButtonProfile {
+  background-color: var(--color-primary-hover);
+  width: var(--size-2xl);
+  height: var(--size-2xl);
+}
+
+.uploadButtonAdd.uploadButtonAdd {
+  background-color: var(--color-primary);
+  width: var(--size-xs);
+  height: var(--size-xs);
+}
+
+.uploadButtonAdd svg {
+  width: var(--size-xs);
+  height: var(--size-xs);
+}
+
+.error {
+  position: absolute;
+  top: 100%;
+  left: 10%;
+  margin-top: var(--space-sm);
+  width: max-content;
+  max-width: 200px;
+  color: #e53935;
+  font-size: var(--size-xs);
+  text-align: center;
+  white-space: normal;
+}

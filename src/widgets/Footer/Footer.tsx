@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Logo } from '@/shared/ui/Logo'
+import { ROUTES } from '@/shared/lib/constants'
 import styles from './Footer.module.css'
 
 export function Footer() {
@@ -20,7 +21,7 @@ export function Footer() {
         >
           <div className={styles.linksColumn}>
             <Link to="/about">О проекте</Link>
-            <Link to="/all-skills">Все навыки</Link>
+            <Link to={ROUTES.ALL_SKILLS}>Все навыки</Link>
           </div>
 
           <div className={styles.linksColumn}>

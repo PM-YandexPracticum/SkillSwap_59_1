@@ -33,6 +33,29 @@ describe('FormInput', () => {
     )
   })
 
+  it('показывает hint под полем и заменяет его ошибкой', () => {
+    const { rerender } = render(
+      <FormInput label="Пароль" type="password" hint="Надежный" />
+    )
+
+    expect(screen.getByText('Надежный')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+    rerender(
+      <FormInput
+        label="Пароль"
+        type="password"
+        hint="Надежный"
+        error="Пароль должен содержать не менее 8 знаков"
+      />
+    )
+
+    expect(screen.queryByText('Надежный')).not.toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Пароль должен содержать не менее 8 знаков'
+    )
+  })
+
   it('поддерживает состояние ошибки без текста (error={true})', () => {
     render(<FormInput label="Email" type="email" error={true} />)
 

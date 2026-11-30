@@ -13,6 +13,29 @@ function createMockProps(): FiltersBarProps {
       { value: 'teach', label: 'Могу научить' },
     ],
 
+    categoryOptions: [
+      {
+        id: 'category_business',
+        name: 'Бизнес и карьера',
+        color: '#EEE7F7',
+        icon: 'briefcase',
+        subcategories: [
+          { id: 'subcategory_sales', name: 'Продажи и переговоры' },
+          { id: 'subcategory_brand', name: 'Личный бренд' },
+        ],
+      },
+      {
+        id: 'category_languages',
+        name: 'Иностранные языки',
+        color: '#E7F2F7',
+        icon: 'globe',
+        subcategories: [
+          { id: 'subcategory_english', name: 'Английский' },
+          { id: 'subcategory_german', name: 'Немецкий' },
+        ],
+      },
+    ],
+
     genderOptions: [
       { value: 'all', label: 'Не имеет значения' },
       { value: 'мужской', label: 'Мужской' },
@@ -29,12 +52,14 @@ function createMockProps(): FiltersBarProps {
     ],
 
     selectedType: 'all',
+    selectedSubcategories: [],
     selectedGender: 'all',
     selectedCities: [],
 
     activeFiltersCount: 0,
 
     onTypeChange: vi.fn(),
+    onSubcategoriesChange: vi.fn(),
     onGenderChange: vi.fn(),
     onCitiesChange: vi.fn(),
     onReset: vi.fn(),
@@ -47,55 +72,35 @@ describe('Проверка работы компонента FiltersBar', () => 
 
     render(<FiltersBar {...props} />)
 
-    expect(
-      screen.getByRole('heading', { name: 'Фильтры' })
-    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Фильтры' })).toBeInTheDocument()
 
-    expect(
-      screen.queryByRole('button', { name: 'Сбросить' })
-    ).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Сбросить' })).not.toBeInTheDocument()
   })
   it('Отображает шапку с активными фильтрами', () => {
     const props = createMockProps()
 
     render(<FiltersBar {...props} activeFiltersCount={3} />)
 
-    expect(
-      screen.getByRole('heading', { name: 'Фильтры (3)' })
-    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Фильтры (3)' })).toBeInTheDocument()
 
-    expect(
-      screen.getByRole('button', { name: 'Сбросить' })
-    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Сбросить' })).toBeInTheDocument()
   })
   it('По умолчанию выбраны радиокнопки «Всё» и «Не имеет значения»', () => {
     const props = createMockProps()
 
     render(<FiltersBar {...props} />)
 
-    expect(
-      screen.getByRole('radio', { name: 'Всё' })
-    ).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Всё' })).toBeChecked()
 
-    expect(
-      screen.getByRole('radio', { name: 'Не имеет значения' })
-    ).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Не имеет значения' })).toBeChecked()
 
-    expect(
-      screen.getByRole('radio', { name: 'Хочу научиться' })
-    ).not.toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Хочу научиться' })).not.toBeChecked()
 
-    expect(
-      screen.getByRole('radio', { name: 'Могу научить' })
-    ).not.toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Могу научить' })).not.toBeChecked()
 
-    expect(
-      screen.getByRole('radio', { name: 'Мужской' })
-    ).not.toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Мужской' })).not.toBeChecked()
 
-    expect(
-      screen.getByRole('radio', { name: 'Женский' })
-    ).not.toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Женский' })).not.toBeChecked()
   })
   it('При нажатии на кнопку «Сбросить» вызывается onReset ровно один раз', async () => {
     const props = createMockProps()
@@ -156,28 +161,18 @@ describe('Проверка работы компонента FiltersBar', () => 
         selectedGender="женский"
         selectedCities={['city_1', 'city_3']}
         activeFiltersCount={4}
-      />
+      />,
     )
 
-    expect(
-      screen.getByRole('radio', { name: 'Могу научить' })
-    ).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Могу научить' })).toBeChecked()
 
-    expect(
-      screen.getByRole('radio', { name: 'Женский' })
-    ).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Женский' })).toBeChecked()
 
-    expect(
-      screen.getByRole('checkbox', { name: 'Москва' })
-    ).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: 'Москва' })).toBeChecked()
 
-    expect(
-      screen.getByRole('checkbox', { name: 'Казань' })
-    ).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: 'Казань' })).toBeChecked()
 
-    expect(
-      screen.getByRole('checkbox', { name: 'Санкт-Петербург' })
-    ).not.toBeChecked()
+    expect(screen.getByRole('checkbox', { name: 'Санкт-Петербург' })).not.toBeChecked()
   })
   it('При выборе города вызывается onCitiesChange с массивом выбранных ID', async () => {
     const props = createMockProps()
@@ -200,31 +195,47 @@ describe('Проверка работы компонента FiltersBar', () => 
     render(
       <FiltersBar
         {...props}
-        typeOptions={[
-          { value: 'all', label: 'Все навыки' },
-        ]}
-        genderOptions={[
-          { value: 'all', label: 'Любой пол' },
-        ]}
-        cityOptions={[
-          { id: 'test_city', name: 'Тестовый город' },
-        ]}
-      />
+        typeOptions={[{ value: 'all', label: 'Все навыки' }]}
+        genderOptions={[{ value: 'all', label: 'Любой пол' }]}
+        cityOptions={[{ id: 'test_city', name: 'Тестовый город' }]}
+        categoryOptions={[]}
+      />,
     )
 
-    expect(
-      screen.getByRole('radio', { name: 'Все навыки' })
-    ).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Все навыки' })).toBeInTheDocument()
 
-    expect(
-      screen.getByRole('radio', { name: 'Любой пол' })
-    ).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Любой пол' })).toBeInTheDocument()
 
-    expect(
-      screen.getByRole('checkbox', { name: 'Тестовый город' })
-    ).toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: 'Тестовый город' })).toBeInTheDocument()
 
     expect(screen.getAllByRole('radio')).toHaveLength(2)
     expect(screen.getAllByRole('checkbox')).toHaveLength(1)
+  })
+
+  it('Раздел «Навыки» находится между типом навыка и полом автора', () => {
+    const props = createMockProps()
+
+    render(<FiltersBar {...props} />)
+
+    const headings = screen
+      .getAllByRole('heading', { level: 3 })
+      .map((heading) => heading.textContent)
+
+    expect(headings).toEqual(['Навыки', 'Пол автора', 'Город'])
+  })
+  it('При выборе категории навыков вызывается onSubcategoriesChange с ID подкатегорий', async () => {
+    const props = createMockProps()
+    const user = userEvent.setup()
+
+    render(<FiltersBar {...props} />)
+
+    await user.click(screen.getByRole('checkbox', { name: 'Иностранные языки' }))
+
+    expect(props.onSubcategoriesChange).toHaveBeenCalledTimes(1)
+    expect(props.onSubcategoriesChange).toHaveBeenCalledWith([
+      'subcategory_english',
+      'subcategory_german',
+    ])
+    expect(props.onCitiesChange).not.toHaveBeenCalled()
   })
 })

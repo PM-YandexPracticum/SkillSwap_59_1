@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { Button } from '@/shared/ui/Button';
 import { Logo } from '@/shared/ui/Logo';
 import { SearchInput } from '@/shared/ui/SearchInput';
 import { Avatar } from '@/shared/ui/Avatar';
+import { AllSkillsList } from '@/widgets/AllSkillsList';
 import type { User } from '@/shared/types';
 
 import { ROUTES } from '@/shared/lib/constants';
@@ -20,7 +21,33 @@ interface HeaderProps {
 
 export function Header({ className, user }: HeaderProps) {
   const [query, setQuery] = useState('');
+  const [isSkillsOpen, setIsSkillsOpen] = useState(false);
+  const skillsRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isSkillsOpen) return undefined;
+
+    // клик вне кнопки и панели закрывает меню
+    const handleMouseDown = (event: MouseEvent) => {
+      if (!skillsRef.current?.contains(event.target as Node)) {
+        setIsSkillsOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsSkillsOpen(false);
+    };
+
+    document.addEventListener('mousedown', handleMouseDown);
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('mousedown', handleMouseDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isSkillsOpen]);
+
   return (
     <header className={className ? `${styles.header} ${className}` : styles.header}>
       <Logo />
@@ -32,14 +59,23 @@ export function Header({ className, user }: HeaderProps) {
           mode='link'
           onClick={() => {}}
         />
-        <Button
-          className={styles.link}
-          label='Все навыки'
-          mode='link'
-          iconName="chevronDown"
-          iconPosition='right'
-          onClick={() => {}}
-        />
+        <div ref={skillsRef}>
+          <Button
+            className={styles.link}
+            label='Все навыки'
+            mode='link'
+            iconName="chevronDown"
+            iconPosition='right'
+            aria-expanded={isSkillsOpen}
+            onClick={() => setIsSkillsOpen((prev) => !prev)}
+          />
+
+          {isSkillsOpen && (
+            <div className={styles.skillsPanel}>
+              <AllSkillsList />
+            </div>
+          )}
+        </div>
       </nav>
 
       <SearchInput value={query} onChange={setQuery} />

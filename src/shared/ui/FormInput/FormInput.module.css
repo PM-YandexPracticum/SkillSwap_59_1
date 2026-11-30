@@ -86,9 +86,18 @@
 }
 
 /* текст ошибок под поле ввода */
-.errorText {
+.errorText,
+.hintText {
   font-family: var(--font-sans);
   font-size: var(--font-size-sm);
-  color: var(--color-error);
   line-height: 1.4;
+}
+
+.errorText {
+  color: var(--color-error);
+}
+
+/* подсказка под полем, заменяется ошибкой */
+.hintText {
+  color: var(--color-text-secondary);
 }
