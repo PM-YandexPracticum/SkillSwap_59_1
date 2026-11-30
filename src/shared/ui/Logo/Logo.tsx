@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+import { ROUTES } from '@/shared/lib/constants'
 import styles from './Logo.module.css'
 
 interface LogoProps {
@@ -6,7 +8,7 @@ interface LogoProps {
 
 export function Logo({ className }: LogoProps) {
   return (
-    <div className={className ? `${styles.logo} ${className}` : styles.logo}>
+    <Link to={ROUTES.HOME} className={className ? `${styles.logo} ${className}` : styles.logo}>
       <svg
         className={styles.icon}
         width="40"
@@ -24,6 +26,6 @@ export function Logo({ className }: LogoProps) {
         />
       </svg>
       <span className={styles.text}>SkillSwap</span>
-    </div>
+    </Link>
   )
 }

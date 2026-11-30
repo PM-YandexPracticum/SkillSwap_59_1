@@ -6,6 +6,8 @@
   gap: 12px;
   height: 40px;
   user-select: none;
+  text-decoration: none;
+  color: inherit;
 }
 
 .icon {
