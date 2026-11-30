@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { configureStore } from '@reduxjs/toolkit'
 import { Provider } from 'react-redux'
+import { filtersReducer } from '@/features/filters'
 
 import { ROUTES } from '@/shared/lib/constants'
 import { Header } from './Header'
@@ -17,7 +18,7 @@ const mockUser = {
 const createTestStore = () =>
   configureStore({
     reducer: {
-      filters: (state = { filters: { searchQuery: '' } }) => state,
+      filters: filtersReducer,
       categories: () => ({
         items: [
           {
@@ -178,5 +179,26 @@ describe('Проверка работы Header', () => {
 
     expect(trigger).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByText('Бизнес и карьера')).toBeInTheDocument()
+  })
+
+  it('обновляет searchQuery в Redux после ввода с задержкой', async () => {
+    const user = userEvent.setup()
+    const store = createTestStore()
+
+    render(
+      <Provider store={store}>
+        <MemoryRouter>
+          <Header />
+        </MemoryRouter>
+      </Provider>,
+    )
+
+    const searchInput = screen.getByRole('searchbox')
+    await user.type(searchInput, 'дизайн')
+
+    await waitFor(() => {
+      const state = store.getState() as { filters: { searchQuery: string } }
+      expect(state.filters.searchQuery).toBe('дизайн')
+    })
   })
 })
