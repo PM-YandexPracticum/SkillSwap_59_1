@@ -1,22 +1,21 @@
-import { useEffect, useMemo } from 'react'
+import { useMemo } from 'react'
 import { generatePath, useNavigate } from 'react-router-dom'
 
-import { loadCities, selectCities, selectCitiesStatus } from '@/entities/city'
+import { selectCities, selectCitiesStatus } from '@/entities/city'
 import {
-  loadCategories,
-  loadSkills,
   selectCategories,
   selectCategoriesStatus,
   selectSkills,
   selectSkillsStatus,
 } from '@/entities/skill'
-import { loadUsers, selectUsers, selectUsersStatus, UserCard } from '@/entities/user'
+import { selectUsers, selectUsersStatus, UserCard } from '@/entities/user'
 import {
   resetFilters,
   selectActiveFiltersCount,
   selectFilters,
   setCityIds,
   setGender,
+  setSubcategoryIds,
   setSkillType,
 } from '@/features/filters'
 import { ROUTES } from '@/shared/lib/constants'
@@ -60,24 +59,6 @@ export default function CatalogPage() {
   const filters = useAppSelector(selectFilters)
   const activeFiltersCount = useAppSelector(selectActiveFiltersCount)
 
-  useEffect(() => {
-    if (usersStatus === 'idle') {
-      void dispatch(loadUsers())
-    }
-
-    if (skillsStatus === 'idle') {
-      void dispatch(loadSkills())
-    }
-
-    if (citiesStatus === 'idle') {
-      void dispatch(loadCities())
-    }
-
-    if (categoriesStatus === 'idle') {
-      void dispatch(loadCategories())
-    }
-  }, [dispatch, usersStatus, skillsStatus, citiesStatus, categoriesStatus])
-
   const statuses = [usersStatus, skillsStatus, citiesStatus, categoriesStatus]
 
   const hasError = statuses.some((status) => status === 'failed')
@@ -117,13 +98,16 @@ export default function CatalogPage() {
     <div className={styles.catalog}>
       <FiltersBar
         typeOptions={typeOptions}
+        categoryOptions={categories}
         genderOptions={genderOptions}
         cityOptions={cities}
         selectedType={filters.skillType}
+        selectedSubcategories={filters.subcategoryIds}
         selectedGender={filters.gender}
         selectedCities={filters.cityIds}
         activeFiltersCount={activeFiltersCount}
         onTypeChange={(value) => dispatch(setSkillType(value))}
+        onSubcategoriesChange={(value) => dispatch(setSubcategoryIds(value))}
         onGenderChange={(value) => {
           // Redux не предусматривает отдельный фильтр «не указан».
           dispatch(setGender(value === 'не указан' ? 'all' : value))
