@@ -1,0 +1,16 @@
+.catalog {
+  display: grid;
+  grid-template-columns: 324px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-lg);
+  max-width: 1368px;
+  margin-inline: auto;
+  padding-block: var(--space-xl) var(--space-60);
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-40);
+  min-width: 0;
+}
