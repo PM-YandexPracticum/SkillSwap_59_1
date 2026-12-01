@@ -1,0 +1,55 @@
+.slider {
+  position: relative;
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+}
+
+.track {
+  display: flex;
+  gap: var(--space-lg);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.card {
+  flex: 0 0 max(280px, calc((100% - 3 * var(--space-lg)) / 4));
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-md);
+  height: var(--size-md);
+  border-radius: 50%;
+  background-color: #e4e9df;
+  color: var(--color-text-secondary);
+  transform: translateY(-50%);
+}
+
+.previous {
+  left: calc(-1 * var(--space-md));
+}
+
+.previous .arrowIcon {
+  transform: rotate(180deg);
+}
+
+.next {
+  right: calc(-1 * var(--space-md));
+}
+
+.arrowIcon {
+  width: var(--size-xs);
+  height: var(--size-xs);
+}
