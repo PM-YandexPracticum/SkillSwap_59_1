@@ -21,9 +21,19 @@ afterEach(() => {
 })
 
 describe('error pages', () => {
+  const store = configureStore({
+    reducer: {
+      auth: authReducer,
+      filters: (state = { filters: { searchQuery: '' } }) => state,
+    },
+  })
   it('opens the 500 page and returns to the catalog', async () => {
     window.history.pushState({}, '', '/500')
-    render(<AppRouter />)
+    render(
+      <Provider store={store}>
+        <AppRouter />
+      </Provider>,
+    )
 
     expect(
       await screen.findByRole('heading', { name: 'На сервере произошла ошибка' }),
@@ -35,7 +45,12 @@ describe('error pages', () => {
 
   it('shows the 404 page for an unknown address', async () => {
     window.history.pushState({}, '', '/unknown-page')
-    render(<AppRouter />)
+    render(
+      <Provider store={store}>
+        {' '}
+        <AppRouter />
+      </Provider>,
+    )
 
     expect(await screen.findByRole('heading', { name: 'Страница не найдена' })).toBeInTheDocument()
   })
@@ -44,7 +59,12 @@ describe('error pages', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     state.shouldThrow = true
     window.history.pushState({}, '', '/')
-    render(<AppRouter />)
+    render(
+      <Provider store={store}>
+        {' '}
+        <AppRouter />{' '}
+      </Provider>,
+    )
 
     expect(
       await screen.findByRole('heading', { name: 'На сервере произошла ошибка' }),
@@ -66,7 +86,7 @@ describe('protected routes', () => {
 
   function renderApp(path: string, user: AuthUser | null) {
     const store = configureStore({
-      reducer: { auth: authReducer },
+      reducer: { auth: authReducer, filters: (state = { filters: { searchQuery: '' } }) => state },
       preloadedState: { auth: { user } },
     })
 
