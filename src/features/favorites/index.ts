@@ -1,6 +1,6 @@
 export { default as favoritesReducer } from './model/favoritesSlice';
 
-export { toggleLike, clearFavorites } from './model/favoritesSlice';
+export { toggleLike } from './model/favoritesSlice';
 
 export {
   favoritesSelector,
