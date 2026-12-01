@@ -24,6 +24,7 @@ export interface SelectProps {
   onChange: (value: string) => void
   searchable?: boolean
   onBlur?: () => void
+  error?: string
 }
 
 export const Select = forwardRef<HTMLInputElement, SelectProps>(
@@ -35,6 +36,7 @@ export const Select = forwardRef<HTMLInputElement, SelectProps>(
       value,
       onChange,
       onBlur,
+      error,
       searchable = false,
     },
     ref
@@ -47,6 +49,7 @@ export const Select = forwardRef<HTMLInputElement, SelectProps>(
 
     const inputId = useId()
     const listId = `${inputId}-list`
+    const errorId = `${inputId}-error`
 
     const selectedOption = options.find(
       (option) => option.value === value
@@ -203,6 +206,8 @@ export const Select = forwardRef<HTMLInputElement, SelectProps>(
             <input
               ref={ref}
               id={inputId}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? errorId : undefined}
               className={
                 searchable
                   ? `${styles.input} ${styles.inputSearchable}`
@@ -299,6 +304,15 @@ export const Select = forwardRef<HTMLInputElement, SelectProps>(
             </ul>
           )}
         </div>
+        {error && (
+          <span
+            id={errorId}
+            role="alert"
+            className={styles.errorText}
+          >
+            {error}
+          </span>
+        )}
       </div>
     )
   }
