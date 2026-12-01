@@ -42,14 +42,16 @@ export const loadUsers = createAsyncThunk<User[], void, { rejectValue: string }>
   },
 )
 
-export const registerUser = createAsyncThunk<User[], User, { rejectValue: string }>(
+export type RegisterUserData = Omit<User, 'id' | 'createdAt' | 'likesCount'>
+
+export const registerUser = createAsyncThunk<User, RegisterUserData, { rejectValue: string }>(
   'users/registerUser',
   async (user, { rejectWithValue }) => {
     try {
-      const addUserToLocalStorage = { ...user, id: generateId(), likes: 0, createdAt: new Date().toISOString()}
+      const addUserToLocalStorage: User = { ...user, id: generateId(), likesCount: 0, createdAt: new Date().toISOString()}
       const registeredUsers = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEYS.REGISTERED_USERS) || '[]')
       localStorage.setItem(LOCAL_STORAGE_KEYS.REGISTERED_USERS, JSON.stringify([...registeredUsers, addUserToLocalStorage]))
-      return await concatUsers()
+      return addUserToLocalStorage
     } catch (error) {
       return rejectWithValue(getErrorMessage(error))
     }
@@ -80,7 +82,7 @@ const usersSlice = createSlice({
       })
       .addCase(registerUser.fulfilled, (state, action) => {
         state.status = 'succeeded'
-        state.items = action.payload
+        state.items.push(action.payload)
       })
       .addCase(registerUser.rejected, (state, action) => {
         state.status = 'failed'

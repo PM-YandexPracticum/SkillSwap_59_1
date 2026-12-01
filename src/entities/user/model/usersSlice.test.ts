@@ -11,6 +11,7 @@ import {
   selectUsersStatus,
   usersReducer,
   registerUser,
+  type RegisterUserData,
 } from './usersSlice'
 
 vi.mock('@/api/users')
@@ -52,7 +53,7 @@ function createTestStore() {
 }
 
 function createDeferred<T>() {
-  let resolve: (value: T) => void = () => { }
+  let resolve: (value: T) => void = () => {}
   const promise = new Promise<T>((res) => {
     resolve = res
   })
@@ -137,9 +138,9 @@ describe('usersSlice', () => {
   it('регистрирует пользователя, сохраняет в localStorage и обновляет стейт', async () => {
     mockedFetchUsers.mockResolvedValue(users)
     const store = createTestStore()
+    await store.dispatch(loadUsers())
 
-    const newUserPayload: User = {
-      id: 'temp_id',
+    const newUserPayload: RegisterUserData = {
       name: 'Новый пользователь',
       email: 'new@example.com',
       password: 'password123',
@@ -149,21 +150,46 @@ describe('usersSlice', () => {
       about: 'Привет',
       avatarUrl: null,
       wantsToLearn: [],
-      likesCount: 0,
-      createdAt: new Date().toISOString(),
     }
 
-    const action = await store.dispatch(registerUser(newUserPayload))
-
-    expect(action.meta.requestStatus).toBe('fulfilled')
+    const createdUser = await store.dispatch(registerUser(newUserPayload)).unwrap()
 
     const state = store.getState()
 
     expect(selectUsers(state)).toHaveLength(3)
     expect(selectUsersStatus(state)).toBe('succeeded')
 
-    const storedUsers = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEYS.REGISTERED_USERS) || '[]')
+    const storedUsers = JSON.parse(
+      localStorage.getItem(LOCAL_STORAGE_KEYS.REGISTERED_USERS) || '[]',
+    )
     expect(storedUsers).toHaveLength(1)
+    expect(createdUser.id).toBe(storedUsers[0].id)
+    expect(selectUserById(state, createdUser.id)).toEqual(createdUser)
+  })
+
+  it('сохраняет likesCount: 0 без лишнего поля likes', async () => {
+    const store = createTestStore()
+
+    const newUserPayload: RegisterUserData = {
+      name: 'Новый пользователь',
+      email: 'new@example.com',
+      password: 'password123',
+      birthDate: '2000-01-01',
+      gender: 'мужской',
+      cityId: 'city_1',
+      about: 'Привет',
+      avatarUrl: null,
+      wantsToLearn: [],
+    }
+
+    await store.dispatch(registerUser(newUserPayload))
+
+    const storedUsers = JSON.parse(
+      localStorage.getItem(LOCAL_STORAGE_KEYS.REGISTERED_USERS) || '[]',
+    )
+
+    expect(storedUsers[0].likesCount).toBe(0)
+    expect(storedUsers[0]).not.toHaveProperty('likes')
   })
 
   it('загружает моки вместе с зарегистрированными пользователями из localStorage', async () => {
