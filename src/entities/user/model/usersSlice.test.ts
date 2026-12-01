@@ -2,6 +2,7 @@ import { configureStore } from '@reduxjs/toolkit'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fetchUsers } from '@/api/users'
 import type { User } from '@/shared/types'
+import { LOCAL_STORAGE_KEYS } from '@/shared/lib/constants'
 import {
   loadUsers,
   selectUserById,
@@ -9,6 +10,7 @@ import {
   selectUsersError,
   selectUsersStatus,
   usersReducer,
+  registerUser,
 } from './usersSlice'
 
 vi.mock('@/api/users')
@@ -50,7 +52,7 @@ function createTestStore() {
 }
 
 function createDeferred<T>() {
-  let resolve: (value: T) => void = () => {}
+  let resolve: (value: T) => void = () => { }
   const promise = new Promise<T>((res) => {
     resolve = res
   })
@@ -60,6 +62,7 @@ function createDeferred<T>() {
 describe('usersSlice', () => {
   beforeEach(() => {
     mockedFetchUsers.mockReset()
+    localStorage.clear()
   })
 
   it('создаёт начальное состояние', () => {
@@ -129,5 +132,50 @@ describe('usersSlice', () => {
 
     expect(selectUserById(state, 'user_2')).toEqual(users[1])
     expect(selectUserById(state, 'user_404')).toBeUndefined()
+  })
+
+  it('регистрирует пользователя, сохраняет в localStorage и обновляет стейт', async () => {
+    mockedFetchUsers.mockResolvedValue(users)
+    const store = createTestStore()
+
+    const newUserPayload: User = {
+      id: 'temp_id',
+      name: 'Новый пользователь',
+      email: 'new@example.com',
+      password: 'password123',
+      birthDate: '2000-01-01',
+      gender: 'мужской',
+      cityId: 'city_1',
+      about: 'Привет',
+      avatarUrl: null,
+      wantsToLearn: [],
+      likesCount: 0,
+      createdAt: new Date().toISOString(),
+    }
+
+    const action = await store.dispatch(registerUser(newUserPayload))
+
+    expect(action.meta.requestStatus).toBe('fulfilled')
+
+    const state = store.getState()
+
+    expect(selectUsers(state)).toHaveLength(3)
+    expect(selectUsersStatus(state)).toBe('succeeded')
+
+    const storedUsers = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEYS.REGISTERED_USERS) || '[]')
+    expect(storedUsers).toHaveLength(1)
+  })
+
+  it('загружает моки вместе с зарегистрированными пользователями из localStorage', async () => {
+    const registeredUser = { ...users[0], id: 'user_registered' }
+    localStorage.setItem(LOCAL_STORAGE_KEYS.REGISTERED_USERS, JSON.stringify([registeredUser]))
+
+    mockedFetchUsers.mockResolvedValue(users)
+    const store = createTestStore()
+    await store.dispatch(loadUsers())
+    const state = store.getState()
+
+    expect(selectUsers(state)).toHaveLength(3)
+    expect(selectUsers(state)).toContainEqual(registeredUser)
   })
 })
