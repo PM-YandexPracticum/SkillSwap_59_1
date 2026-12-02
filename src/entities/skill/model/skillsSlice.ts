@@ -1,7 +1,8 @@
-
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import { fetchSkills } from '@/api/skills'
 import type { Skill } from './types'
+import { generateId } from '@/shared/lib/helpers'
+import { LOCAL_STORAGE_KEYS } from '@/shared/lib/constants'
 
 export type SkillsStatus = 'idle' | 'loading' | 'succeeded' | 'failed'
 
@@ -25,11 +26,43 @@ export const loadSkills = createAsyncThunk<Skill[], void, { rejectValue: string 
   'skills/loadSkills',
   async (_, { rejectWithValue }) => {
     try {
-      return await fetchSkills()
+      const skills = await fetchSkills()
+      const registeredSkills: Skill[] = JSON.parse(
+        localStorage.getItem(LOCAL_STORAGE_KEYS.REGISTERED_SKILLS) || '[]',
+      )
+      return [...skills, ...registeredSkills]
     } catch (error) {
       return rejectWithValue(
         error instanceof Error ? error.message : 'Не удалось загрузить навыки',
       )
+    }
+  },
+)
+
+export type AddSkillData = Omit<Skill, 'id' | 'createdAt'>
+
+export const addSkill = createAsyncThunk<Skill, AddSkillData, { rejectValue: string }>(
+  'skills/addSkill',
+  async (skill, { rejectWithValue }) => {
+    try {
+      const newSkill: Skill = {
+        ...skill,
+        id: generateId(),
+        createdAt: new Date().toISOString(),
+      }
+
+      const registeredSkills: Skill[] = JSON.parse(
+        localStorage.getItem(LOCAL_STORAGE_KEYS.REGISTERED_SKILLS) || '[]',
+      )
+
+      localStorage.setItem(
+        LOCAL_STORAGE_KEYS.REGISTERED_SKILLS,
+        JSON.stringify([...registeredSkills, newSkill]),
+      )
+
+      return newSkill
+    } catch {
+      return rejectWithValue('Не удалось сохранить навык')
     }
   },
 )
@@ -52,6 +85,18 @@ const skillsSlice = createSlice({
         state.status = 'failed'
         state.error =
           action.payload ?? action.error.message ?? 'Не удалось загрузить навыки'
+      })
+      .addCase(addSkill.pending, (state) => {
+        state.status = 'loading'
+        state.error = null
+      })
+      .addCase(addSkill.fulfilled, (state, action) => {
+        state.status = 'succeeded'
+        state.items.push(action.payload)
+      })
+      .addCase(addSkill.rejected, (state, action) => {
+        state.status = 'failed'
+        state.error = action.payload ?? 'Не удалось сохранить навык'
       })
   },
 })
