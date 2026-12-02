@@ -47,7 +47,7 @@ export default function CatalogPage() {
 
   const filteredUsers = useMemo(
     () => (hasActiveFilters ? filterUsers(users, skills, categories, filters) : users),
-    [users, skills, filters, hasActiveFilters],
+    [users, skills, filters, hasActiveFilters, categories],
   );
 
   const sections = useMemo(() => {
@@ -91,12 +91,13 @@ export default function CatalogPage() {
   return (
     <div className={styles.catalog}>
       <FiltersBar />
-      
+
       {hasActiveFilters ? (
         <div className={styles.results}>
           <div className={styles.chips}>
             {chips.map((chip) => (
               <Button
+                key={chip.id}
                 className={styles.chip}
                 label={chip.label}
                 mode="secondary"
