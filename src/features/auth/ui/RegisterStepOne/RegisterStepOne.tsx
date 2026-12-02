@@ -15,6 +15,7 @@ export interface RegisterStepOneValues {
 }
 
 interface RegisterStepOneProps {
+  defaultValues?: RegisterStepOneValues
   onSubmit: (values: RegisterStepOneValues) => void
 }
 
@@ -33,7 +34,7 @@ const schema = yup.object({
     .min(8, SHORT_PASSWORD_HINT),
 })
 
-export function RegisterStepOne({ onSubmit }: RegisterStepOneProps) {
+export function RegisterStepOne({ onSubmit, defaultValues }: RegisterStepOneProps) {
   const users = useAppSelector(selectUsers)
   const {
     register,
@@ -42,7 +43,9 @@ export function RegisterStepOne({ onSubmit }: RegisterStepOneProps) {
     setError,
     clearErrors,
     formState: { errors },
-  } = useForm<RegisterStepOneValues>()
+  } = useForm<RegisterStepOneValues>({
+    defaultValues,
+  })
 
   const passwordHint =
     (watch('password') ?? '').length < 8
