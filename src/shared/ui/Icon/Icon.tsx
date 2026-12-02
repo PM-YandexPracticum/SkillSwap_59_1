@@ -27,6 +27,8 @@ export type IconName =
   | 'add'
   | 'share'
   | 'more-square'
+  | 'done'
+  | 'bell-large'
 interface IconProps {
   name: IconName
   className?: string
