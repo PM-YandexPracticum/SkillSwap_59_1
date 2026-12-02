@@ -34,6 +34,13 @@
   content: '';
 }
 
+.error {
+  margin-top: var(--space-md);
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+  color: var(--color-error);
+}
+
 .submit {
   width: 100%;
   margin-top: var(--space-2xl);
