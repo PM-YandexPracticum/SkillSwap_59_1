@@ -42,3 +42,12 @@
   white-space: nowrap;
   border: 0;
 }
+
+.exchangeButton {
+  width: 100%;
+}
+
+.iconButton {
+  width: var(--size-sm);
+  height: var(--size-sm);
+}
