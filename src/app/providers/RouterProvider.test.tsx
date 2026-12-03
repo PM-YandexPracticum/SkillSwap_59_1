@@ -16,6 +16,10 @@ vi.mock('@/pages/CatalogPage', () => ({
   },
 }))
 
+vi.mock('@/pages/FavoritesPage', () => ({
+  default: () => <h1>FavoritesPage</h1>,
+}))
+
 afterEach(() => {
   state.shouldThrow = false
   vi.restoreAllMocks()
