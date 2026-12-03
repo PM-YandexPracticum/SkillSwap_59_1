@@ -1,0 +1,216 @@
+import { generatePath, useNavigate, useParams } from 'react-router-dom'
+
+import { selectCities, selectCitiesStatus } from '@/entities/city'
+import {
+  selectCategories,
+  selectCategoriesStatus,
+  selectSkillById,
+  selectSkills,
+  selectSkillsStatus,
+  SkillCard,
+} from '@/entities/skill'
+import {
+  selectUserById,
+  selectUsers,
+  selectUsersStatus,
+  UserCard,
+} from '@/entities/user'
+
+import { ROUTES } from '@/shared/lib/constants'
+import { calcAge } from '@/shared/lib/helpers'
+import { CardSlider } from '@/shared/ui/CardSlider'
+import { useAppSelector } from '@/store/hooks'
+import { CardsSection } from '@/widgets/CardsSection'
+
+import styles from './SkillPage.module.css'
+
+export default function SkillPage() {
+  const { id } = useParams<{ id: string }>()
+  const navigate = useNavigate()
+
+  const skill = useAppSelector((state) =>
+    id ? selectSkillById(state, id) : undefined
+  )
+
+  const author = useAppSelector((state) =>
+    skill ? selectUserById(state, skill.authorId) : undefined
+  )
+
+  const skills = useAppSelector(selectSkills)
+  const users = useAppSelector(selectUsers)
+  const cities = useAppSelector(selectCities)
+  const categories = useAppSelector(selectCategories)
+
+  const skillsStatus = useAppSelector(selectSkillsStatus)
+  const usersStatus = useAppSelector(selectUsersStatus)
+  const citiesStatus = useAppSelector(selectCitiesStatus)
+  const categoriesStatus = useAppSelector(selectCategoriesStatus)
+
+  const statuses = [
+    skillsStatus,
+    usersStatus,
+    citiesStatus,
+    categoriesStatus,
+  ]
+
+  const city = cities.find((item) => item.id === author?.cityId)
+
+  const category = categories.find(
+    (item) => item.id === skill?.categoryId
+  )
+
+  const tags = categories.flatMap((category) =>
+    category.subcategories.map((subcategory) => ({
+      id: subcategory.id,
+      label: subcategory.name,
+      color: category.color,
+    }))
+  )
+
+  const teachTag = tags.find(
+    (tag) => tag.id === skill?.subcategoryId
+  )
+
+  const learnTags = tags.filter((tag) =>
+    author?.wantsToLearn.includes(tag.id)
+  )
+
+  const relatedSkills = skill
+    ? skills
+        .filter(
+          (item) =>
+            item.id !== skill.id &&
+            item.authorId !== skill.authorId &&
+            item.type === 'teach' &&
+            item.categoryId === skill.categoryId
+        )
+        .sort(
+          (a, b) =>
+            Number(b.subcategoryId === skill.subcategoryId) -
+            Number(a.subcategoryId === skill.subcategoryId)
+        )
+        .slice(0, 8)
+    : []
+
+  if (statuses.some((status) => status === 'failed')) {
+    return <p role="alert">Не удалось загрузить данные навыка</p>
+  }
+
+  if (!statuses.every((status) => status === 'succeeded')) {
+    return <p role="status">Загрузка навыка...</p>
+  }
+
+  if (!skill) {
+    return <p>Навык не найден</p>
+  }
+
+  if (!author) {
+    return <p>Автор навыка не найден</p>
+  }
+
+  if (!city || !teachTag || !category) {
+    return <p>Не удалось подготовить данные страницы</p>
+  }
+
+  return (
+    <div className={styles.page}>
+      {/* Основная часть страницы */}
+      <div className={styles.content}>
+        <div className={styles.authorCard}>
+          <UserCard
+            variant="skill"
+            avatarUrl={author.avatarUrl}
+            name={author.name}
+            subtitle={`${city.name}, ${calcAge(author.birthDate)}`}
+            description={author.about}
+            teachTag={teachTag}
+            learnTags={learnTags}
+            likesCount={author.likesCount}
+            isLiked={false}
+            showLikeButton={false}
+            showDetailsButton={false}
+            onLikeClick={() => {}}
+            onDetailsClick={() => {}}
+          />
+        </div>
+
+        <div>
+          <h1 className={styles.visuallyHidden}>
+            {skill.title}
+          </h1>
+
+          <SkillCard
+            title={skill.title}
+            description={skill.description}
+            images={skill.images}
+            categoryName={category.name}
+            subcategoryName={teachTag.label}
+            isLiked={false}
+            isExchangeOffered={false}
+            onLikeClick={() => {}}
+            onExchangeClick={() => {}}
+          />
+        </div>
+      </div>
+
+      {/* Похожие предложения */}
+      {relatedSkills.length > 0 && (
+        <div className={styles.recommendations}>
+          <CardsSection title="Похожие предложения">
+            <CardSlider>
+              {relatedSkills.map((relatedSkill) => {
+                const relatedAuthor = users.find(
+                  (user) => user.id === relatedSkill.authorId
+                )
+
+                const relatedCity = cities.find(
+                  (city) => city.id === relatedAuthor?.cityId
+                )
+
+                const relatedTeachTag = tags.find(
+                  (tag) => tag.id === relatedSkill.subcategoryId
+                )
+
+                if (
+                  !relatedAuthor ||
+                  !relatedCity ||
+                  !relatedTeachTag
+                ) {
+                  return null
+                }
+
+                return (
+                  <div
+                    className={styles.relatedCard}
+                    key={relatedSkill.id}
+                  >
+                    <UserCard
+                      variant="catalog"
+                      avatarUrl={relatedAuthor.avatarUrl}
+                      name={relatedAuthor.name}
+                      subtitle={`${relatedCity.name}, ${calcAge(relatedAuthor.birthDate)}`}
+                      teachTag={relatedTeachTag}
+                      learnTags={tags.filter((tag) =>
+                        relatedAuthor.wantsToLearn.includes(tag.id)
+                      )}
+                      likesCount={relatedAuthor.likesCount}
+                      isLiked={false}
+                      onLikeClick={() => {}}
+                      onDetailsClick={() =>
+                        navigate(
+                          generatePath(ROUTES.SKILL, {
+                            id: relatedSkill.id,
+                          })
+                        )
+                      }
+                    />
+                  </div>
+                )
+              })}
+            </CardSlider>
+          </CardsSection>
+        </div>
+      )}
+    </div>
+  )
+}
