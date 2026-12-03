@@ -79,13 +79,12 @@ export function buildCatalogCards(
 }
 
 export function getPopularCards(cards: CatalogCard[]): CatalogCard[] {
-  return [...cards].sort((a, b) => b.likesCount - a.likesCount).slice(0, 3)
+  return [...cards].sort((a, b) => b.likesCount - a.likesCount)
 }
 
 export function getNewCards(cards: CatalogCard[]): CatalogCard[] {
   return [...cards]
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-    .slice(0, 3)
 }
 
 export function getRecommendedCards(cards: CatalogCard[]): CatalogCard[] {
@@ -100,7 +99,7 @@ export function getRecommendedCards(cards: CatalogCard[]): CatalogCard[] {
     shuffled[j] = temp
   }
 
-  return shuffled.slice(0, 9)
+  return shuffled
 }
 
 export function buildCatalogSections(cards: CatalogCard[]) {

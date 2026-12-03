@@ -1,4 +1,5 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
 import { generatePath, useNavigate } from 'react-router-dom'
 
 import { selectCities, selectCitiesStatus } from '@/entities/city'
@@ -12,6 +13,7 @@ import { selectUsers, selectUsersStatus, UserCard } from '@/entities/user'
 import { filterUsers, selectFilters, useFilterChips } from '@/features/filters'
 import { ROUTES } from '@/shared/lib/constants'
 import { Button } from '@/shared/ui/Button'
+import { useInfiniteScroll } from '@/shared/hooks/useInfiniteScroll'
 import { useAppSelector } from '@/store/hooks'
 import { CardsSection } from '@/widgets/CardsSection'
 import { FiltersBar } from '@/widgets/FiltersBar'
@@ -21,7 +23,96 @@ import type { CatalogCard } from './model/catalog'
 
 import styles from './CatalogPage.module.css'
 
+const INITIAL_SECTION_COUNT = 3
+const INITIAL_RECOMMENDED_COUNT = 6
+const LOAD_MORE_COUNT = 6
 
+type CatalogSectionsProps = {
+  sections: ReturnType<typeof buildCatalogSections>
+  renderCards: (cards: CatalogCard[]) => ReactNode
+}
+
+function CatalogSections({
+  sections,
+  renderCards,
+}: CatalogSectionsProps) {
+  const [popularCount, setPopularCount] = useState(INITIAL_SECTION_COUNT)
+  const [newestCount, setNewestCount] = useState(INITIAL_SECTION_COUNT)
+
+  const { visibleCount, hasMore, targetRef } = useInfiniteScroll({
+    totalItems: sections.recommended.length,
+    initialCount: INITIAL_RECOMMENDED_COUNT,
+    step: LOAD_MORE_COUNT,
+    delay: 1000,
+  })
+
+  const hasMorePopular = popularCount < sections.popular.length
+  const hasMoreNewest = newestCount < sections.newest.length
+
+  const handleLoadMorePopular = () => {
+    setPopularCount((prev) =>
+      Math.min(prev + LOAD_MORE_COUNT, sections.popular.length),
+    )
+  }
+
+  const handleLoadMoreNewest = () => {
+    setNewestCount((prev) =>
+      Math.min(prev + LOAD_MORE_COUNT, sections.newest.length),
+    )
+  }
+
+  return (
+    <div className={styles.sections}>
+      <CardsSection
+        title="Популярное"
+        action={
+          hasMorePopular ? (
+            <Button
+              label="Смотреть все"
+              mode="link"
+              iconName="right"
+              iconPosition="right"
+              onClick={handleLoadMorePopular}
+            />
+          ) : undefined
+        }
+      >
+        {renderCards(sections.popular.slice(0, popularCount))}
+      </CardsSection>
+
+      <CardsSection
+        title="Новое"
+        action={
+          hasMoreNewest ? (
+            <Button
+              label="Смотреть все"
+              mode="link"
+              iconName="right"
+              iconPosition="right"
+              onClick={handleLoadMoreNewest}
+            />
+          ) : undefined
+        }
+      >
+        {renderCards(sections.newest.slice(0, newestCount))}
+      </CardsSection>
+
+      <div>
+        <CardsSection title="Рекомендуем">
+          {renderCards(sections.recommended.slice(0, visibleCount))}
+        </CardsSection>
+
+        {hasMore && (
+          <div
+            ref={targetRef}
+            className={styles.scrollTarget}
+            aria-hidden="true"
+          />
+        )}
+      </div>
+    </div>
+  )
+}
 
 export default function CatalogPage() {
   const navigate = useNavigate()
@@ -117,40 +208,10 @@ export default function CatalogPage() {
           )}
         </div>
       ) : (
-
-      <div className={styles.sections}>
-        <CardsSection
-          title="Популярное"
-          action={
-            <Button
-              label="Смотреть все"
-              mode="link"
-              iconName="right"
-              iconPosition="right"
-              onClick={() => {}}
-            />
-          }
-        >
-          {renderCards(sections!.popular)}
-        </CardsSection>
-
-        <CardsSection
-          title="Новое"
-          action={
-            <Button
-              label="Смотреть все"
-              mode="link"
-              iconName="right"
-              iconPosition="right"
-              onClick={() => {}}
-            />
-          }
-        >
-          {renderCards(sections!.newest)}
-        </CardsSection>
-
-        <CardsSection title="Рекомендуем">{renderCards(sections!.recommended)}</CardsSection>
-      </div>
+        <CatalogSections
+          sections={sections!}
+          renderCards={renderCards}
+        />
       )}
     </div>
   )
