@@ -4,6 +4,7 @@ import { AppRouter } from './RouterProvider'
 import { configureStore } from '@reduxjs/toolkit'
 import { Provider } from 'react-redux'
 import { authReducer } from '@/features/auth'
+import { usersReducer } from '@/entities/user'
 import type { AuthUser } from '@/shared/types'
 
 const state = vi.hoisted(() => ({ shouldThrow: false }))
@@ -25,6 +26,7 @@ describe('error pages', () => {
     reducer: {
       auth: authReducer,
       filters: (state = { filters: { searchQuery: '' } }) => state,
+      users: usersReducer,
     },
   })
   it('opens the 500 page and returns to the catalog', async () => {
@@ -86,7 +88,7 @@ describe('protected routes', () => {
 
   function renderApp(path: string, user: AuthUser | null) {
     const store = configureStore({
-      reducer: { auth: authReducer, filters: (state = { filters: { searchQuery: '' } }) => state },
+      reducer: { auth: authReducer, filters: (state = { filters: { searchQuery: '' } }) => state, users: usersReducer },
       preloadedState: { auth: { user } },
     })
 

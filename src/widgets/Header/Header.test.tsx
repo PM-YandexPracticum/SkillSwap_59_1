@@ -116,6 +116,27 @@ describe('Проверка работы Header', () => {
 
     expect(screen.getByRole('heading', { name: 'Страница избранного' })).toBeInTheDocument()
   })
+
+  it('Переходит на страницу «О проекте» при клике на кнопку', async () => {
+    const user = userEvent.setup()
+    const store = createTestStore()
+
+    render(
+      <Provider store={store}>
+        <MemoryRouter initialEntries={[ROUTES.HOME]}>
+          <Routes>
+            <Route path={ROUTES.HOME} element={<Header />} />
+            <Route path={ROUTES.ABOUT} element={<h1>О проекте</h1>} />
+          </Routes>
+        </MemoryRouter>
+      </Provider>,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'О проекте' }))
+
+    expect(screen.getByRole('heading', { name: 'О проекте' })).toBeInTheDocument()
+  })
+
   it('Открывает и закрывает выпадающее меню «Все навыки» по клику и меняет aria-expanded', async () => {
     const user = userEvent.setup()
     renderHeaderWithStore()

@@ -1,9 +1,8 @@
 import { Slider } from "@/shared/ui/Slider";
 import cn from 'classnames'
+import type { ReactNode } from 'react'
 
 import styles from './SkillCard.module.css'
-import { Button } from "@/shared/ui/Button";
-
 
 export type SkillCardProps = {
   title: string;
@@ -11,70 +10,45 @@ export type SkillCardProps = {
   images: string[];
   categoryName: string;
   subcategoryName: string;
-  isLiked: boolean;
-  isExchangeOffered: boolean;
-  onLikeClick: () => void;
-  onExchangeClick: () => void;
+  mainActions?: ReactNode;
+  additionalActions?: ReactNode;
+  unstyled?: boolean;
 };
 
-export function SkillCard( 
-  { 
-    title, 
-    description, 
-    images, 
-    categoryName, 
-    subcategoryName, 
-    isExchangeOffered, 
-    isLiked, 
-    onExchangeClick,
-    onLikeClick 
+export function SkillCard(
+  {
+    title,
+    description,
+    images,
+    categoryName,
+    subcategoryName,
+    mainActions,
+    additionalActions,
+    unstyled = false
   }: SkillCardProps ) {
 
   return (
-    <div className={styles.wrapper}>
-      
+    <div className={cn(styles.wrapper, !unstyled && styles.styled)}>
+
       <div className={styles.aboutSkill}>
         <p className={styles.title}>{title}</p>
         <p className={styles.subtitle}>{categoryName} / {subcategoryName}</p>
         <p>{description}</p>
-        <Button
-          className={cn(styles.button, isExchangeOffered ? styles.offered : styles.toOffer)}
-          label={isExchangeOffered ? "Обмен предложен" : "Предложить обмен"}
-          iconName={isExchangeOffered ? "clock" : undefined}
-          mode={isExchangeOffered ? "secondary" : "primary"}
-          onClick={onExchangeClick}
-        />
+        {mainActions && (
+          <div className={styles.mainActions}>
+            {mainActions}
+          </div>
+        )}
       </div>
       <div className={styles.rightColumn}>
-        <div className={styles.icons}>
-          <Button
-            className={styles.icon}
-            label="Лайк"
-            mode="icon"
-            iconName={isLiked ? "heart-filled" : "heart"}
-            isLabelHidden
-            onClick={onLikeClick}
-          />
-          <Button
-            className={styles.icon}
-            label="Поделиться"
-            mode="icon"
-            iconName="share"
-            isLabelHidden
-            onClick={() => {}}
-          />
-          <Button
-            className={styles.icon}
-            label="Больше"
-            mode="icon"
-            iconName="more-square"
-            isLabelHidden
-            onClick={() => {}}
-          />
-        </div>
+        {additionalActions && (
+          <div className={styles.additionalActions}>
+            {additionalActions}
+          </div>
+        )}
         <div className={styles.sliderWrapper}>
           <Slider images={images}/>
-        </div> 
+        </div>
       </div>
     </div>
   )

@@ -63,7 +63,12 @@ export function Header({ className, user }: HeaderProps) {
       <Logo />
 
       <nav className={styles.headerLinks} aria-label="Основная навигация проекта">
-        <Button className={styles.link} label="О проекте" mode="link" onClick={() => {}} />
+        <Button
+          className={styles.link}
+          label="О проекте"
+          mode="link"
+          onClick={() => navigate(ROUTES.ABOUT)}
+        />
         <div ref={skillsRef}>
           <Button
             className={styles.link}

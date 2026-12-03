@@ -95,7 +95,7 @@ const skills: Skill[] = [
 ]
 
 describe('getPopularCards', () => {
-  it('возвращает трёх пользователей с наибольшим количеством лайков', () => {
+  it('возвращает всех пользователей по убыванию количества лайков', () => {
     const cards = [
       createCard('1', 10, '2026-01-01'),
       createCard('2', 50, '2026-01-02'),
@@ -105,7 +105,7 @@ describe('getPopularCards', () => {
 
     const result = getPopularCards(cards)
 
-    expect(result.map((card) => card.userId)).toEqual(['4', '2', '3'])
+    expect(result.map((card) => card.userId)).toEqual(['4', '2', '3', '1'])
   })
 
   it('не изменяет исходный массив', () => {
@@ -124,7 +124,7 @@ describe('getPopularCards', () => {
 })
 
 describe('getNewCards', () => {
-  it('возвращает трёх последних зарегистрированных пользователей', () => {
+  it('возвращает всех пользователей по дате регистрации', () => {
     const cards = [
       createCard('1', 100, '2026-01-02'),
       createCard('2', 10, '2026-01-04'),
@@ -134,7 +134,7 @@ describe('getNewCards', () => {
 
     const result = getNewCards(cards)
 
-    expect(result.map((card) => card.userId)).toEqual(['2', '4', '1'])
+    expect(result.map((card) => card.userId)).toEqual(['2', '4', '1', '3'])
   })
 
   it('не изменяет исходный массив', () => {
@@ -152,22 +152,22 @@ describe('getNewCards', () => {
   })
 })
 describe('getRecommendedCards', () => {
-  it('возвращает девять уникальных карточек из исходного массива', () => {
+  it('возвращает все уникальные карточки из исходного массива', () => {
     const cards = Array.from({ length: 15 }, (_, index) =>
       createCard(String(index + 1), index, '2026-01-01'),
     )
 
     const result = getRecommendedCards(cards)
 
-    expect(result).toHaveLength(9)
-    expect(new Set(result.map((card) => card.userId)).size).toBe(9)
+    expect(result).toHaveLength(15)
+    expect(new Set(result.map((card) => card.userId)).size).toBe(15)
 
     result.forEach((card) => {
       expect(cards).toContain(card)
     })
   })
 
-  it('возвращает все карточки, если их меньше девяти', () => {
+  it('возвращает все карточки из небольшого массива', () => {
     const cards = [createCard('1', 10, '2026-01-01'), createCard('2', 50, '2026-01-02')]
 
     const result = getRecommendedCards(cards)
@@ -298,9 +298,9 @@ describe('buildCatalogSections', () => {
 
     const result = buildCatalogSections(cards)
 
-    expect(result.popular).toHaveLength(3)
-    expect(result.newest).toHaveLength(3)
-    expect(result.recommended).toHaveLength(9)
+    expect(result.popular).toHaveLength(15)
+    expect(result.newest).toHaveLength(15)
+    expect(result.recommended).toHaveLength(15)
 
     expect(result.popular).toEqual(getPopularCards(cards))
     expect(result.newest).toEqual(getNewCards(cards))
