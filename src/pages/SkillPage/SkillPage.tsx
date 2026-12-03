@@ -1,4 +1,4 @@
-import { generatePath, useNavigate, useParams } from 'react-router-dom'
+import { generatePath, useNavigate, useParams, useLocation } from 'react-router-dom'
 
 import { selectCities, selectCitiesStatus } from '@/entities/city'
 import {
@@ -10,25 +10,32 @@ import {
   SkillCard,
 } from '@/entities/skill'
 import { selectUserById, selectUsers, selectUsersStatus, UserCard } from '@/entities/user'
+import { useIsFavorite } from '@/shared/hooks/useIsFavorite'
+import { toggleLike } from '@/features/favorites'
+import { selectAuthUser } from '@/features/auth'
 
 import { ROUTES } from '@/shared/lib/constants'
 import { calcAge } from '@/shared/lib/helpers'
 import { CardSlider } from '@/shared/ui/CardSlider'
-import { useAppSelector } from '@/store/hooks'
+import { useAppSelector, useAppDispatch } from '@/store/hooks'
 import { CardsSection } from '@/widgets/CardsSection'
 import { Button } from '@/shared/ui/Button'
 
 import styles from './SkillPage.module.css'
 
 export default function SkillPage() {
+  const dispatch = useAppDispatch()
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const location = useLocation()
 
   const skill = useAppSelector((state) => (id ? selectSkillById(state, id) : undefined))
 
   const author = useAppSelector((state) =>
     skill ? selectUserById(state, skill.authorId) : undefined,
   )
+  const currentUser = useAppSelector(selectAuthUser)
+  const isFavorite = useIsFavorite()
 
   const skills = useAppSelector(selectSkills)
   const users = useAppSelector(selectUsers)
@@ -140,9 +147,17 @@ export default function SkillPage() {
                   className={styles.iconButton}
                   label="Лайк"
                   mode="icon"
-                  iconName="heart"
+                  iconName={
+                    isFavorite(currentUser?.id ?? null, author?.id ?? '') ? 'heart-filled' : 'heart'
+                  }
                   isLabelHidden
-                  onClick={() => {}}
+                  onClick={() => {
+                    if (!currentUser) {
+                      navigate(ROUTES.LOGIN, { state: { from: location.pathname } })
+                      return
+                    }
+                    dispatch(toggleLike({ currentUserId: currentUser.id, userId: author.id }))
+                  }}
                 />
                 <Button
                   className={styles.iconButton}
@@ -192,8 +207,16 @@ export default function SkillPage() {
                       teachTag={relatedTeachTag}
                       learnTags={tags.filter((tag) => relatedAuthor.wantsToLearn.includes(tag.id))}
                       likesCount={relatedAuthor.likesCount}
-                      isLiked={false}
-                      onLikeClick={() => {}}
+                      isLiked={isFavorite(currentUser?.id ?? null, relatedAuthor?.id ?? '')}
+                      onLikeClick={() => {
+                        if (!currentUser) {
+                          navigate(ROUTES.LOGIN, { state: { from: location.pathname } })
+                          return
+                        }
+                        dispatch(
+                          toggleLike({ currentUserId: currentUser.id, userId: relatedAuthor.id }),
+                        )
+                      }}
                       onDetailsClick={() =>
                         navigate(
                           generatePath(ROUTES.SKILL, {
