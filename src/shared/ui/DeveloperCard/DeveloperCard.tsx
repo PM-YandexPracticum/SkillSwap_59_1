@@ -1,4 +1,5 @@
 import type { Developer } from '../../types'
+import { Avatar } from '../Avatar'
 import styles from './DeveloperCard.module.css'
 
 type DeveloperCardProps = Pick<
@@ -17,7 +18,10 @@ export function DeveloperCard({
     <article className={styles.card}>
       <header className={styles.header}>
         <div className={styles.avatar}>
-          {avatarUrl && <img src={avatarUrl} alt={name} />}
+          <Avatar
+            src={avatarUrl}
+            alt={name}
+          />
         </div>
 
         <div className={styles.info}>
