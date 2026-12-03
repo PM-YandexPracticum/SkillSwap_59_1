@@ -1,14 +1,17 @@
 .wrapper {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end; 
-  gap: 77px;
+  align-items: flex-end;
+  gap: var(--skill-card-gap, 77px);
+  box-sizing: border-box;
+}
+
+.styled {
   width: 1020px;
   height: 444px;
-  padding: 32px 52px 40px;
+  padding: var(--space-xl) 52px var(--space-40);
   border-radius: var(--radius-lg);
   background-color: var(--color-bg-secondary);
-  box-sizing: border-box;
 }
 
 .rightColumn {
@@ -18,23 +21,26 @@
   flex-shrink: 0;
 }
 
-.icons {
+.additionalActions {
   display: flex;
   gap: var(--space-md);
   justify-content: flex-end;
   padding-bottom: var(--space-lg);
 }
 
-.icon {
+.additionalActions > button {
   width: var(--size-sm);
   height: var(--size-sm);
+  flex-shrink: 0;
 }
 
 .aboutSkill {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  height: 324px;  
+  flex: 1;
+  min-width: 0;
+  height: 324px;
 }
 
 .title {
@@ -50,9 +56,15 @@
   padding-bottom: var(--space-20);
 }
 
-.button {
+.mainActions {
+  display: flex;
+  gap: var(--space-base);
   width: 100%;
   margin-top: auto;
+}
+
+.mainActions > * {
+  flex: 1;
 }
 
 .sliderWrapper {
