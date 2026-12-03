@@ -50,6 +50,18 @@
   border-end-end-radius: 0;
 }
 
+.input[aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+
+.input[aria-invalid='true']:focus-visible {
+  outline-color: var(--color-error);
+}
+
+.inputSearchable {
+  cursor: text;
+}
+
 .icon {
   width: var(--size-sm);
   height: var(--size-sm);
@@ -88,10 +100,6 @@
   background-color: var(--color-primary-hover);
 }
 
-.inputSearchable {
-  cursor: text;
-}
-
 .toggleButton {
   position: absolute;
   top: 50%;
@@ -107,4 +115,11 @@
   background: transparent;
   color: var(--color-text);
   cursor: pointer;
+}
+
+.errorText {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+  color: var(--color-error);
 }

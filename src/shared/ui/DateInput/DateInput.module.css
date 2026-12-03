@@ -21,6 +21,14 @@
   border-color: var(--color-primary);
 }
 
+.inputContainerError {
+  border-color: var(--color-error);
+}
+
+.inputContainerError:focus-within {
+  border-color: var(--color-error);
+}
+
 .input {
   flex: 1;
   min-width: 0;
@@ -171,4 +179,11 @@
   border-radius: 50%;
   background-color: var(--color-primary);
   color: var(--color-text);
+}
+
+.errorText {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+  color: var(--color-error);
 }

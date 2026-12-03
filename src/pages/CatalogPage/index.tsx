@@ -9,6 +9,7 @@ import {
   selectSkillsStatus,
 } from '@/entities/skill'
 import { selectUsers, selectUsersStatus, UserCard } from '@/entities/user'
+import { filterUsers, selectFilters, useFilterChips } from '@/features/filters'
 import { ROUTES } from '@/shared/lib/constants'
 import { Button } from '@/shared/ui/Button'
 import { useAppSelector } from '@/store/hooks'
@@ -19,6 +20,8 @@ import { buildCatalogCards, buildCatalogSections } from './model/catalog'
 import type { CatalogCard } from './model/catalog'
 
 import styles from './CatalogPage.module.css'
+
+
 
 export default function CatalogPage() {
   const navigate = useNavigate()
@@ -32,17 +35,34 @@ export default function CatalogPage() {
   const skillsStatus = useAppSelector(selectSkillsStatus)
   const citiesStatus = useAppSelector(selectCitiesStatus)
   const categoriesStatus = useAppSelector(selectCategoriesStatus)
+  const filters = useAppSelector(selectFilters)
 
   const statuses = [usersStatus, skillsStatus, citiesStatus, categoriesStatus]
 
   const hasError = statuses.some((status) => status === 'failed')
   const isReady = statuses.every((status) => status === 'succeeded')
 
+  const { chips, onRemove } = useFilterChips();
+  const hasActiveFilters = chips.length > 0 || filters.searchQuery.trim() !== '';
+
+  const filteredUsers = useMemo(
+    () => (hasActiveFilters ? filterUsers(users, skills, categories, filters) : users),
+    [users, skills, filters, hasActiveFilters, categories],
+  );
+
   const sections = useMemo(() => {
+    if (hasActiveFilters) return null;
+
     const cards = buildCatalogCards(users, skills, cities, categories)
 
     return buildCatalogSections(cards)
-  }, [users, skills, cities, categories])
+  }, [users, skills, cities, categories, hasActiveFilters])
+
+  const filteredCards = useMemo(() => {
+    if (!hasActiveFilters) return [];
+    return buildCatalogCards(filteredUsers, skills, cities, categories);
+  }, [filteredUsers, skills, cities, categories, hasActiveFilters]);
+
 
   if (hasError) {
     return <p role="alert">Не удалось загрузить каталог</p>
@@ -72,6 +92,32 @@ export default function CatalogPage() {
     <div className={styles.catalog}>
       <FiltersBar />
 
+      {hasActiveFilters ? (
+        <div className={styles.results}>
+          <div className={styles.chips}>
+            {chips.map((chip) => (
+              <Button
+                key={chip.id}
+                className={styles.chip}
+                label={chip.label}
+                mode="secondary"
+                iconName="close"
+                iconPosition="right"
+                onClick={() => onRemove(chip.id)}
+              />
+            ))}
+          </div>
+
+          {filteredCards.length === 0 ? (
+            <p className={styles.empty}>Ничего не найдено</p>
+          ) : (
+            <CardsSection title={`Подходящие предложения: ${filteredCards.length}`}>
+              {renderCards(filteredCards)}
+            </CardsSection>
+          )}
+        </div>
+      ) : (
+
       <div className={styles.sections}>
         <CardsSection
           title="Популярное"
@@ -85,7 +131,7 @@ export default function CatalogPage() {
             />
           }
         >
-          {renderCards(sections.popular)}
+          {renderCards(sections!.popular)}
         </CardsSection>
 
         <CardsSection
@@ -100,11 +146,12 @@ export default function CatalogPage() {
             />
           }
         >
-          {renderCards(sections.newest)}
+          {renderCards(sections!.newest)}
         </CardsSection>
 
-        <CardsSection title="Рекомендуем">{renderCards(sections.recommended)}</CardsSection>
+        <CardsSection title="Рекомендуем">{renderCards(sections!.recommended)}</CardsSection>
       </div>
+      )}
     </div>
   )
 }
