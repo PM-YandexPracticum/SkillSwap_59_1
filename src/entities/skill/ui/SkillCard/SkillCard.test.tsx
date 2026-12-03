@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { SkillCard } from './SkillCard'
 import type { SkillCardProps } from './SkillCard'
+import { Button } from '@/shared/ui/Button'
+import styles from './SkillCard.module.css'
 
 vi.mock('swiper/react', () => ({
   Swiper: ({ children }: { children: React.ReactNode }) => (
@@ -28,10 +30,6 @@ const getDefaultProps = (): SkillCardProps => ({
   images: ['/images/skill-1.jpg', '/images/skill-2.jpg', '/images/skill-3.jpg'],
   categoryName: 'Творчество и искусство',
   subcategoryName: 'Фотография',
-  isLiked: false,
-  isExchangeOffered: false,
-  onLikeClick: vi.fn(),
-  onExchangeClick: vi.fn(),
 })
 
 describe('SkillCard', () => {
@@ -49,9 +47,7 @@ describe('SkillCard', () => {
 
   it('отображает категорию и подкатегорию через слэш', () => {
     render(<SkillCard {...defaultProps} />)
-    expect(
-      screen.getByText('Творчество и искусство / Фотография'),
-    ).toBeInTheDocument()
+    expect(screen.getByText('Творчество и искусство / Фотография')).toBeInTheDocument()
   })
 
   it('отображает описание', () => {
@@ -81,79 +77,108 @@ describe('SkillCard', () => {
     expect(screen.queryAllByRole('img')).toHaveLength(0)
   })
 
-  it('отображает незакрашенное сердечко', () => {
-    render(<SkillCard {...defaultProps} isLiked={false} />)
-    const button = screen.getByRole('button', { name: 'Лайк' })
-
-    expect(button.querySelector('use')).toHaveAttribute(
-      'href',
-      expect.stringMatching(/#icon-heart$/),
-    )
-  })
-
-  it('отображает закрашенное сердечко', () => {
-    render(<SkillCard {...defaultProps} isLiked={true} />)
-    const button = screen.getByRole('button', { name: 'Лайк' })
-
-    expect(button.querySelector('use')).toHaveAttribute(
-      'href',
-      expect.stringMatching(/#icon-heart-filled$/),
-    )
-  })
-
-  it('вызывает onLikeClick при клике по сердечку', async () => {
+  it('отображает переданную основную кнопку и вызывает её обработчик', async () => {
     const user = userEvent.setup()
+    const onClick = vi.fn()
 
-    render(<SkillCard {...defaultProps} />)
-    await user.click(screen.getByRole('button', { name: 'Лайк' }))
+    render(
+      <SkillCard
+        {...defaultProps}
+        mainActions={<Button label="Предложить обмен" onClick={onClick} />}
+      />,
+    )
 
-    expect(defaultProps.onLikeClick).toHaveBeenCalledTimes(1)
-  })
-
-  it('в неактивном состоянии отображает "Предложить обмен" без иконки часов', () => {
-    render(<SkillCard {...defaultProps} isExchangeOffered={false} />)
     const button = screen.getByRole('button', { name: 'Предложить обмен' })
+    expect(button.closest(`.${styles.mainActions}`)).toBeInTheDocument()
+    await user.click(button)
 
-    expect(button).toBeInTheDocument()
-    expect(button.querySelector('use[href*="icon-clock"]')).not.toBeInTheDocument()
+    expect(onClick).toHaveBeenCalledTimes(1)
   })
 
-  it('в активном состоянии отображает "Обмен предложен" с иконкой часов', () => {
-    render(<SkillCard {...defaultProps} isExchangeOffered={true} />)
-    const button = screen.getByRole('button', { name: 'Обмен предложен' })
+  it('отображает переданные дополнительные кнопки и вызывает обработчик', async () => {
+    const user = userEvent.setup()
+    const onClick = vi.fn()
 
-    expect(button).toBeInTheDocument()
-    expect(button.querySelector('use')).toHaveAttribute(
-      'href',
-      expect.stringMatching(/#icon-clock$/),
+    render(
+      <SkillCard
+        {...defaultProps}
+        additionalActions={
+          <>
+            <Button label="Лайк" mode="icon" iconName="heart" isLabelHidden onClick={onClick} />
+            <Button
+              label="Поделиться"
+              mode="icon"
+              iconName="share"
+              isLabelHidden
+              onClick={vi.fn()}
+            />
+            <Button
+              label="Больше"
+              mode="icon"
+              iconName="more-square"
+              isLabelHidden
+              onClick={vi.fn()}
+            />
+          </>
+        }
+      />,
     )
-  })
 
-  it('вызывает onExchangeClick при клике', async () => {
-    const user = userEvent.setup()
-
-    render(<SkillCard {...defaultProps} />)
-    await user.click(screen.getByRole('button', { name: 'Предложить обмен' }))
-
-    expect(defaultProps.onExchangeClick).toHaveBeenCalledTimes(1)
-  })
-
-  it('вызывает onExchangeClick даже в состоянии "Обмен предложен"', async () => {
-    const user = userEvent.setup()
-
-    render(<SkillCard {...defaultProps} isExchangeOffered={true} />)
-    await user.click(screen.getByRole('button', { name: 'Обмен предложен' }))
-
-    expect(defaultProps.onExchangeClick).toHaveBeenCalledTimes(1)
-  })
-
-  it('отображает кнопку "Поделиться"', () => {
-    render(<SkillCard {...defaultProps} />)
+    const button = screen.getByRole('button', { name: 'Лайк' })
+    expect(button.closest(`.${styles.additionalActions}`)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Поделиться' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Больше' })).toBeInTheDocument()
+
+    await user.click(button)
+
+    expect(onClick).toHaveBeenCalledTimes(1)
   })
 
-  it('отображает кнопку "Больше"', () => {
-    render(<SkillCard {...defaultProps} />)
-    expect(screen.getByRole('button', { name: 'Больше' })).toBeInTheDocument()
+  it('отображает основные и дополнительные кнопки одновременно', () => {
+    render(
+      <SkillCard
+        {...defaultProps}
+        mainActions={<Button label="Предложить обмен" onClick={vi.fn()} />}
+        additionalActions={<Button label="Лайк" onClick={vi.fn()} />}
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: 'Предложить обмен' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Лайк' })).toBeInTheDocument()
+  })
+
+  it('не отображает блоки действий, если они не переданы', () => {
+    const { container } = render(<SkillCard {...defaultProps} />)
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(container.querySelector(`.${styles.mainActions}`)).not.toBeInTheDocument()
+    expect(container.querySelector(`.${styles.additionalActions}`)).not.toBeInTheDocument()
+  })
+
+  it('применяет внешнее оформление по умолчанию', () => {
+    const { container } = render(<SkillCard {...defaultProps} />)
+
+    expect(container.firstElementChild).toHaveClass(styles.wrapper, styles.styled)
+  })
+
+  it('отключает внешнее оформление при unstyled', () => {
+    const { container } = render(
+      <SkillCard
+        {...defaultProps}
+        unstyled
+        mainActions={
+          <>
+            <Button label="Редактировать" onClick={vi.fn()} />
+            <Button label="Готово" onClick={vi.fn()} />
+          </>
+        }
+      />,
+    )
+
+    expect(container.firstElementChild).toHaveClass(styles.wrapper)
+    expect(container.firstElementChild).not.toHaveClass(styles.styled)
+    expect(screen.getByText(defaultProps.title)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Редактировать' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Готово' })).toBeInTheDocument()
   })
 })

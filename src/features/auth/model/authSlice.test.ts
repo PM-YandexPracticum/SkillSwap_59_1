@@ -1,6 +1,7 @@
 import { configureStore } from '@reduxjs/toolkit'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { AuthUser } from '@/shared/types'
+import { LOCAL_STORAGE_KEYS } from '@/shared/lib/constants'
 import { getAuthUser, saveAuthUser, clearAuthUser } from './authUtils'
 import {
   authReducer,
@@ -51,6 +52,23 @@ describe('authSlice', () => {
 
     expect(store.getState().auth.user).toEqual(authUser)
     expect(getAuthUser()).toEqual(authUser)
+  })
+
+  it('сохраняет в localStorage только id, name, email и токен', () => {
+    const userWithExtraFields = {
+      ...user,
+      password: 'password123',
+      avatarUrl: '/images/avatars/user_1.jpg',
+    }
+
+    saveAuthUser(userWithExtraFields)
+
+    const stored = JSON.parse(
+      localStorage.getItem(LOCAL_STORAGE_KEYS.AUTH_USER) ?? '{}',
+    )
+
+    expect(stored).toEqual(authUser)
+    expect(stored).not.toHaveProperty('password')
   })
 
   it('удаляет пользователя при выходе', () => {
