@@ -44,8 +44,8 @@ export default function FavoritesPage() {
   const isReady = statuses.every((status) => status === 'succeeded')
 
   const cards = useMemo(() => {
-   const favoriteSet = new Set(favoriteIds)
-   const favoriteUsers = users.filter((user) => favoriteSet.has(user.id))
+    const favoriteSet = new Set(favoriteIds)
+    const favoriteUsers = users.filter((user) => favoriteSet.has(user.id))
 
     return buildCatalogCards(favoriteUsers, skills, cities, categories)
   }, [users, skills, cities, categories, favoriteIds])
