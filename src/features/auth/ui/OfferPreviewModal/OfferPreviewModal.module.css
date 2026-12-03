@@ -1,0 +1,45 @@
+.modal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-40);
+  width: 1024px;
+  padding: 52px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  text-align: center;
+}
+
+.title {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-medium);
+  line-height: 28px;
+  letter-spacing: -0.011em;
+  color: var(--color-text);
+}
+
+.subtitle {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-regular);
+  line-height: 24px;
+  letter-spacing: 0.02em;
+  color: var(--color-text-secondary);
+}
+
+.modal .editButton {
+  flex: 0 0 auto;
+}
+
+.modal .editButton svg {
+  width: var(--size-xs);
+  height: var(--size-xs);
+}
+
+.modal .doneButton {
+  flex: 1;
+}
