@@ -24,6 +24,7 @@ export type IconName =
   | 'apple'
   | 'calendar'
   | 'gallery-edit'
+  | 'edit'
   | 'add'
   | 'share'
   | 'more-square'
