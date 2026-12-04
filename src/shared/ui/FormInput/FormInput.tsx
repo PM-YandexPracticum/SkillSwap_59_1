@@ -64,7 +64,10 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
               aria-label={isPasswordVisible ? 'Скрыть пароль' : 'Показать пароль'}
               className={styles.eyeButton}
             >
-              <Icon name="eye" className={styles.eyeIcon} />
+              <Icon
+                name={isPasswordVisible ? 'eye-off' : 'eye'}
+                className={styles.eyeIcon}
+              />
             </button>
           )}
         </div>

@@ -76,21 +76,46 @@ describe('FormInput', () => {
 
   it('показывает и скрывает пароль при клике на иконку глаза', async () => {
     const user = userEvent.setup()
-    render(<FormInput label="Пароль" type="password" placeholder="Введите пароль" />)
+
+    render(
+      <FormInput
+        label="Пароль"
+        type="password"
+        placeholder="Введите пароль"
+      />
+    )
 
     const input = screen.getByLabelText('Пароль')
-    const toggleButton = screen.getByRole('button', { name: 'Показать пароль' })
+    const toggleButton = screen.getByRole('button', {
+      name: 'Показать пароль',
+    })
 
+    // Изначально пароль скрыт и отображается обычный глаз
     expect(input).toHaveAttribute('type', 'password')
+    expect(toggleButton.querySelector('use')).toHaveAttribute(
+      'href',
+      expect.stringContaining('#icon-eye')
+    )
 
+    // Показываем пароль — иконка меняется на перечёркнутый глаз
     await user.click(toggleButton)
-    expect(input).toHaveAttribute('type', 'text')
-    expect(
-      screen.getByRole('button', { name: 'Скрыть пароль' })
-    ).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Скрыть пароль' }))
+    expect(input).toHaveAttribute('type', 'text')
+    expect(toggleButton).toHaveAccessibleName('Скрыть пароль')
+    expect(toggleButton.querySelector('use')).toHaveAttribute(
+      'href',
+      expect.stringContaining('#icon-eye-off')
+    )
+
+    // Снова скрываем пароль — возвращается обычный глаз
+    await user.click(toggleButton)
+
     expect(input).toHaveAttribute('type', 'password')
+    expect(toggleButton).toHaveAccessibleName('Показать пароль')
+    expect(toggleButton.querySelector('use')).toHaveAttribute(
+      'href',
+      expect.stringContaining('#icon-eye')
+    )
   })
 
   it('корректно подключается к react-hook-form через register', async () => {

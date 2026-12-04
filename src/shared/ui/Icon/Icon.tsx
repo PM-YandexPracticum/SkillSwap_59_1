@@ -20,6 +20,7 @@ export type IconName =
   | 'leaf'
   | 'heart-filled'
   | 'eye'
+  | 'eye-off'
   | 'google'
   | 'apple'
   | 'calendar'
