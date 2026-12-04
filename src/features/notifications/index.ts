@@ -19,8 +19,8 @@ export type {
   ProposeExchangeError,
 } from './model/notificationsSlice'
 
-export type {
-  AppNotification,
-  ExchangeRequest,
-  NotificationKind,
-} from './model/types'
+export type { AppNotification, ExchangeRequest, NotificationKind } from './model/types'
+
+export { NotificationItem } from './ui/NotificationItem'
+export type { NotificationItemProps } from './ui/NotificationItem'
+export { useNotificationClick } from './model/useNotificationClick'
