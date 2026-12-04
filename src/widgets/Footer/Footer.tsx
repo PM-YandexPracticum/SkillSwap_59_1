@@ -20,7 +20,7 @@ export function Footer() {
           aria-label="Навигация в футере"
         >
           <div className={styles.linksColumn}>
-            <Link to="/about">О проекте</Link>
+            <Link to={ROUTES.ABOUT}>О проекте</Link>
             <Link to={ROUTES.ALL_SKILLS}>Все навыки</Link>
           </div>
 
