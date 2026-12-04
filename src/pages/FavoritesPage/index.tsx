@@ -8,14 +8,15 @@ import {
   selectSkills,
   selectSkillsStatus,
 } from '@/entities/skill'
-import { selectUsers, selectUsersStatus, UserCard } from '@/entities/user'
+import { buildUserCards, selectUsers, selectUsersStatus, UserCard } from '@/entities/user'
 import { selectAuthUser } from '@/features/auth'
 import { favoritesSelector, toggleLike } from '@/features/favorites'
-import { buildUserCards } from '@/entities/user'
+import { filterUsers, selectFilters, useFilterChips } from '@/features/filters'
 import { ROUTES } from '@/shared/lib/constants'
 import { Button } from '@/shared/ui/Button'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { CardsSection } from '@/widgets/CardsSection'
+import { FiltersBar } from '@/widgets/FiltersBar'
 
 import styles from './FavoritesPage.module.css'
 
@@ -32,6 +33,7 @@ export default function FavoritesPage() {
   const skills = useAppSelector(selectSkills)
   const cities = useAppSelector(selectCities)
   const categories = useAppSelector(selectCategories)
+  const filters = useAppSelector(selectFilters)
 
   const statuses = [
     useAppSelector(selectUsersStatus),
@@ -43,12 +45,29 @@ export default function FavoritesPage() {
   const hasError = statuses.some((status) => status === 'failed')
   const isReady = statuses.every((status) => status === 'succeeded')
 
-  const cards = useMemo(() => {
-    const favoriteSet = new Set(favoriteIds)
-    const favoriteUsers = users.filter((user) => favoriteSet.has(user.id))
+  const { chips, onRemove } = useFilterChips()
 
-    return buildUserCards(favoriteUsers, skills, cities, categories)
-  }, [users, skills, cities, categories, favoriteIds])
+  const hasActiveFilters =
+    chips.length > 0 || filters.searchQuery.trim() !== ''
+
+  const favoriteUsers = useMemo(() => {
+    const favoriteSet = new Set(favoriteIds)
+
+    return users.filter((user) => favoriteSet.has(user.id))
+  }, [users, favoriteIds])
+
+  const filteredUsers = useMemo(
+    () =>
+      hasActiveFilters
+        ? filterUsers(favoriteUsers, skills, categories, filters)
+        : favoriteUsers,
+    [favoriteUsers, skills, categories, filters, hasActiveFilters],
+  )
+
+  const cards = useMemo(
+    () => buildUserCards(filteredUsers, skills, cities, categories),
+    [filteredUsers, skills, cities, categories],
+  )
 
   if (hasError) {
     return <p role="alert">Не удалось загрузить избранное</p>
@@ -66,16 +85,42 @@ export default function FavoritesPage() {
 
   return (
     <div className={styles.page}>
+      <FiltersBar />
+
       <div className={styles.content}>
-        {cards.length === 0 ? (
+        {chips.length > 0 && (
+          <div className={styles.chips}>
+            {chips.map((chip) => (
+              <Button
+                key={chip.id}
+                className={styles.chip}
+                label={chip.label}
+                mode="secondary"
+                iconName="close"
+                iconPosition="right"
+                onClick={() => onRemove(chip.id)}
+              />
+            ))}
+          </div>
+        )}
+
+        {favoriteUsers.length === 0 ? (
           <section className={styles.empty}>
             <h1 className={styles.title}>Избранное</h1>
-            <p className={styles.emptyText}>В избранном пока никого нет</p>
+            <p className={styles.emptyText}>
+              В избранном пока никого нет
+            </p>
             <Button
               label="Вернуться в каталог"
               mode="primary"
               onClick={() => navigate(ROUTES.HOME)}
             />
+          </section>
+
+        ) : cards.length === 0 ? (
+          <section className={styles.empty}>
+            <h1 className={styles.title}>Избранное</h1>
+            <p className={styles.emptyText}>Ничего не найдено</p>
           </section>
         ) : (
           <CardsSection title="Избранное">

@@ -10,6 +10,7 @@ import { categoriesReducer, skillsReducer } from '@/entities/skill'
 import { usersReducer } from '@/entities/user'
 import { authReducer } from '@/features/auth'
 import { favoritesReducer } from '@/features/favorites'
+import { filtersReducer, setCityIds, setSearchQuery } from '@/features/filters'
 import { LOCAL_STORAGE_KEYS, ROUTES } from '@/shared/lib/constants'
 import type { Skill, User } from '@/shared/types'
 
@@ -31,7 +32,7 @@ const makeUser = (id: string, name: string, likesCount = 0): User => ({
 
 const makeSkill = (authorId: string): Skill => ({
   id: `skill_${authorId}`,
-  title: 'Йога',
+  title: authorId === 'user_3' ? 'Пилатес' : 'Йога',
   description: '',
   type: 'teach',
   categoryId: 'cat_1',
@@ -42,10 +43,16 @@ const makeSkill = (authorId: string): Skill => ({
   createdAt: '2026-01-01T00:00:00.000Z',
 })
 
-const users = [
+const users: User[] = [
   makeUser('user_1', 'Анна'),
-  makeUser('user_2', 'Борис', 10),
-  makeUser('user_3', 'Вера'),
+  {
+    ...makeUser('user_2', 'Борис', 10),
+    gender: 'мужской',
+  },
+  {
+    ...makeUser('user_3', 'Вера'),
+    cityId: 'city_2',
+  },
   makeUser('user_4', 'Глеб'),
 ]
 
@@ -76,11 +83,18 @@ function createTestStore(currentUserId: string, favoritesIds: Record<string, str
       categories: categoriesReducer,
       auth: authReducer,
       favorites: favoritesReducer,
+      filters: filtersReducer,
     },
     preloadedState: {
       users: { items: users, ...loaded },
       skills: { items: users.map((user) => makeSkill(user.id)), ...loaded },
-      cities: { items: [{ id: 'city_1', name: 'Москва' }], ...loaded },
+      cities: {
+        items: [
+          { id: 'city_1', name: 'Москва' },
+          { id: 'city_2', name: 'Санкт-Петербург' },
+        ],
+        ...loaded,
+      },
       categories: {
         items: [
           {
@@ -197,5 +211,149 @@ describe('FavoritesPage', () => {
     await user.click(screen.getByRole('button', { name: 'Нравится' }))
 
     expect(screen.getByText('В избранном пока никого нет')).toBeInTheDocument()
+  })
+
+  it('отбирает избранных пользователей по городу', async () => {
+    const user = userEvent.setup()
+
+    renderPage(
+      createTestStore('user_1', {
+        user_1: ['user_2', 'user_3'],
+      }),
+    )
+
+    await user.click(
+      screen.getByRole('checkbox', { name: 'Москва' }),
+    )
+
+    expect(screen.getByText('Борис')).toBeInTheDocument()
+    expect(screen.queryByText('Вера')).not.toBeInTheDocument()
+    expect(screen.queryByText('Анна')).not.toBeInTheDocument()
+    expect(screen.queryByText('Глеб')).not.toBeInTheDocument()
+  })
+
+  it('отбирает избранных пользователей по полу', async () => {
+    const user = userEvent.setup()
+
+    renderPage(
+      createTestStore('user_1', {
+        user_1: ['user_2', 'user_3'],
+      }),
+    )
+
+    await user.click(
+      screen.getByRole('radio', { name: 'Женский' }),
+    )
+
+    expect(screen.getByText('Вера')).toBeInTheDocument()
+    expect(screen.queryByText('Борис')).not.toBeInTheDocument()
+  })
+
+  it('отбирает избранных по поисковому запросу', () => {
+    const store = createTestStore('user_1', {
+      user_1: ['user_2', 'user_3'],
+    })
+
+    store.dispatch(setSearchQuery('Йога'))
+
+    renderPage(store)
+
+    expect(screen.getByText('Борис')).toBeInTheDocument()
+    expect(screen.queryByText('Вера')).not.toBeInTheDocument()
+    expect(screen.queryByText('Глеб')).not.toBeInTheDocument()
+  })
+
+  it('применяет ранее выбранные фильтры и отображает чипы', () => {
+    const store = createTestStore('user_1', {
+      user_1: ['user_2', 'user_3'],
+    })
+
+    store.dispatch(setCityIds(['city_2']))
+
+    renderPage(store)
+
+    expect(
+      screen.getByRole('checkbox', { name: 'Санкт-Петербург' }),
+    ).toBeChecked()
+
+    expect(
+      screen.getByRole('button', { name: 'Санкт-Петербург' }),
+    ).toBeInTheDocument()
+
+    expect(screen.getByText('Вера')).toBeInTheDocument()
+    expect(screen.queryByText('Борис')).not.toBeInTheDocument()
+  })
+
+  it('удаление чипа возвращает скрытые карточки', async () => {
+    const user = userEvent.setup()
+    const store = createTestStore('user_1', {
+      user_1: ['user_2', 'user_3'],
+    })
+
+    store.dispatch(setCityIds(['city_1']))
+
+    renderPage(store)
+
+    await user.click(
+      screen.getByRole('button', { name: 'Москва' }),
+    )
+
+    expect(screen.getByText('Борис')).toBeInTheDocument()
+    expect(screen.getByText('Вера')).toBeInTheDocument()
+
+    expect(store.getState().filters.cityIds).toEqual([])
+
+    expect(
+      screen.getByRole('checkbox', { name: 'Москва' }),
+    ).not.toBeChecked()
+  })
+
+  it('показывает сообщение, если никто не подошёл под фильтры', async () => {
+    const user = userEvent.setup()
+
+    renderPage(
+      createTestStore('user_1', {
+        user_1: ['user_2', 'user_3'],
+      }),
+    )
+
+    await user.click(
+      screen.getByRole('checkbox', { name: 'Москва' }),
+    )
+
+    await user.click(
+      screen.getByRole('radio', { name: 'Женский' }),
+    )
+
+    expect(screen.getByText('Ничего не найдено')).toBeInTheDocument()
+
+    expect(
+      screen.queryByText('В избранном пока никого нет'),
+    ).not.toBeInTheDocument()
+
+    expect(
+      screen.queryByRole('button', { name: 'Вернуться в каталог' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('сброс фильтров возвращает всех избранных пользователей', async () => {
+    const user = userEvent.setup()
+    const store = createTestStore('user_1', {
+      user_1: ['user_2', 'user_3'],
+    })
+
+    store.dispatch(setCityIds(['city_1']))
+
+    renderPage(store)
+
+    expect(screen.queryByText('Вера')).not.toBeInTheDocument()
+
+    await user.click(
+      screen.getByRole('button', { name: 'Сбросить' }),
+    )
+
+    expect(screen.getByText('Борис')).toBeInTheDocument()
+    expect(screen.getByText('Вера')).toBeInTheDocument()
+    expect(store.getState().filters.cityIds).toEqual([])
   })
 })
