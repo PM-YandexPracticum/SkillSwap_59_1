@@ -11,7 +11,7 @@ import {
 import { selectUsers, selectUsersStatus, UserCard } from '@/entities/user'
 import { selectAuthUser } from '@/features/auth'
 import { favoritesSelector, toggleLike } from '@/features/favorites'
-import { buildCatalogCards } from '@/pages/CatalogPage/model/catalog'
+import { buildUserCards } from '@/entities/user'
 import { ROUTES } from '@/shared/lib/constants'
 import { Button } from '@/shared/ui/Button'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
@@ -47,7 +47,7 @@ export default function FavoritesPage() {
     const favoriteSet = new Set(favoriteIds)
     const favoriteUsers = users.filter((user) => favoriteSet.has(user.id))
 
-    return buildCatalogCards(favoriteUsers, skills, cities, categories)
+    return buildUserCards(favoriteUsers, skills, cities, categories)
   }, [users, skills, cities, categories, favoriteIds])
 
   if (hasError) {
