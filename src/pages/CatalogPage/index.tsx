@@ -9,7 +9,8 @@ import {
   selectSkills,
   selectSkillsStatus,
 } from '@/entities/skill'
-import { selectUsers, selectUsersStatus, UserCard } from '@/entities/user'
+import { buildUserCards, selectUsers, selectUsersStatus, UserCard } from '@/entities/user'
+import type { UserCardData } from '@/entities/user'
 import { filterUsers, selectFilters, useFilterChips } from '@/features/filters'
 import { ROUTES } from '@/shared/lib/constants'
 import { Button } from '@/shared/ui/Button'
@@ -18,8 +19,7 @@ import { useAppSelector } from '@/store/hooks'
 import { CardsSection } from '@/widgets/CardsSection'
 import { FiltersBar } from '@/widgets/FiltersBar'
 
-import { buildCatalogCards, buildCatalogSections } from './model/catalog'
-import type { CatalogCard } from './model/catalog'
+import { buildCatalogSections } from './model/catalog'
 
 import styles from './CatalogPage.module.css'
 
@@ -29,7 +29,7 @@ const LOAD_MORE_COUNT = 6
 
 type CatalogSectionsProps = {
   sections: ReturnType<typeof buildCatalogSections>
-  renderCards: (cards: CatalogCard[]) => ReactNode
+  renderCards: (cards: UserCardData[]) => ReactNode
 }
 
 function CatalogSections({
@@ -144,14 +144,14 @@ export default function CatalogPage() {
   const sections = useMemo(() => {
     if (hasActiveFilters) return null;
 
-    const cards = buildCatalogCards(users, skills, cities, categories)
+    const cards = buildUserCards(users, skills, cities, categories)
 
     return buildCatalogSections(cards)
   }, [users, skills, cities, categories, hasActiveFilters])
 
   const filteredCards = useMemo(() => {
     if (!hasActiveFilters) return [];
-    return buildCatalogCards(filteredUsers, skills, cities, categories);
+    return buildUserCards(filteredUsers, skills, cities, categories);
   }, [filteredUsers, skills, cities, categories, hasActiveFilters]);
 
 
@@ -163,7 +163,7 @@ export default function CatalogPage() {
     return <p role="status">Загрузка каталога...</p>
   }
 
-  const renderCards = (cards: CatalogCard[]) =>
+  const renderCards = (cards: UserCardData[]) =>
     cards.map((card) => (
       <UserCard
         key={card.userId}
