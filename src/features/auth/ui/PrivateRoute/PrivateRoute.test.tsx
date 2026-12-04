@@ -21,6 +21,16 @@ function CurrentPath() {
   return <p data-testid="current-path">{pathname}</p>
 }
 
+function LocationState() {
+  const { state } = useLocation()
+
+  return (
+    <p data-testid="location-state">
+      {JSON.stringify(state)}
+    </p>
+  )
+}
+
 function BackButton() {
   const navigate = useNavigate()
 
@@ -37,6 +47,7 @@ function renderRoutes(initialEntries: string[], user: AuthUser | null, initialIn
     <Provider store={store}>
       <MemoryRouter initialEntries={initialEntries} initialIndex={initialIndex}>
         <CurrentPath />
+        <LocationState />
         <BackButton />
         <Routes>
           <Route path="/" element={<h1>Главная</h1>} />
@@ -93,5 +104,23 @@ describe('PrivateRoute', () => {
 
     expect(screen.getByRole('heading', { name: 'Вход' })).toBeInTheDocument()
     expect(screen.getByTestId('current-path')).toHaveTextContent('/login')
+  })
+  
+  it('сохраняет исходный URL при перенаправлении гостя на вход', () => {
+    renderRoutes(['/private?sort=new#skills'], null)
+
+    expect(
+      screen.getByRole('heading', { name: 'Вход' }),
+    ).toBeInTheDocument()
+
+    expect(
+      screen.getByTestId('current-path'),
+    ).toHaveTextContent('/login')
+
+    expect(
+      screen.getByTestId('location-state'),
+    ).toHaveTextContent(
+      JSON.stringify({ from: '/private?sort=new#skills' }),
+    )
   })
 })

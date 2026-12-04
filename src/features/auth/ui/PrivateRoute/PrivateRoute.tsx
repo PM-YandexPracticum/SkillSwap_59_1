@@ -1,4 +1,4 @@
-import { Navigate, Outlet } from 'react-router-dom'
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { ROUTES } from '@/shared/lib/constants'
 import { useAppSelector } from '@/store/hooks'
 import { selectIsAuthenticated } from '../../model/authSlice'
@@ -12,9 +12,18 @@ import { selectIsAuthenticated } from '../../model/authSlice'
  */
 export function PrivateRoute() {
   const isAuthenticated = useAppSelector(selectIsAuthenticated)
+  const location = useLocation()
 
   if (!isAuthenticated) {
-    return <Navigate to={ROUTES.LOGIN} replace />
+    return (
+      <Navigate
+        to={ROUTES.LOGIN}
+        replace
+        state={{
+          from: location.pathname + location.search + location.hash,
+        }}
+      />
+    )
   }
 
   return <Outlet />
