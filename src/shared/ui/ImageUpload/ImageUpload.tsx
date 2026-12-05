@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, DragEvent } from 'react'
 import cn from 'classnames'
 
@@ -13,14 +13,13 @@ const ERROR_NOT_IMAGE = 'Можно загружать только изобра
 const ERROR_SOME_NOT_IMAGE = 'Часть файлов пропущена: можно загружать только изображения'
 const ERROR_READ = 'Не удалось прочитать файл'
 
-type ImageItem = {
-  id: number
-  name: string
-  size: number
+type NamedImage = {
   dataUrl: string
+  name: string
 }
 
 type ImageUploadProps = {
+  value: string[]
   onChange: (images: string[]) => void
   className?: string
 }
@@ -35,7 +34,15 @@ function readAsDataUrl(file: File): Promise<string> {
   })
 }
 
-const sumSize = (files: { size: number }[]) => files.reduce((total, file) => total + file.size, 0)
+// Вес файла по его data URL (base64 кодирует байты без потерь), нужен для уже выбранных изображений
+function getDataUrlSize(dataUrl: string) {
+  const base64 = dataUrl.slice(dataUrl.indexOf(',') + 1)
+  const padding = base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0
+
+  return Math.floor((base64.length * 3) / 4) - padding
+}
+
+const sumSize = (sizes: number[]) => sizes.reduce((total, size) => total + size, 0)
 
 function GalleryAddIcon() {
   return (
@@ -64,22 +71,29 @@ function GalleryAddIcon() {
   )
 }
 
-export function ImageUpload({ onChange, className }: ImageUploadProps) {
+export function ImageUpload({ value, onChange, className }: ImageUploadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [items, setItems] = useState<ImageItem[]>([])
   const [error, setError] = useState<string | null>(null)
   const [isDragging, setIsDragging] = useState(false)
 
-  // Актуальный список и вес файлов, которые ещё читаются: обработчики асинхронные
-  const itemsRef = useRef<ImageItem[]>([])
+  // Актуальный список для асинхронных обработчиков и вес файлов, которые ещё читаются
+  const valueRef = useRef(value)
   const pendingSizeRef = useRef(0)
-  const nextIdRef = useRef(1)
+  // Названия файлов по индексу изображения (в data URL их нет). Названия есть только у файлов,
+  // выбранных сейчас, у восстановленных изображений названия нет. Совпадение dataUrl защищает от
+  // чужого названия, если список поменяли снаружи.
+  const namesRef = useRef<(NamedImage | undefined)[]>([])
 
-  const updateItems = (next: ImageItem[]) => {
-    itemsRef.current = next
-    setItems(next)
-    onChange(next.map((item) => item.dataUrl))
-  }
+  const getKnownNames = (list: string[]) =>
+    list.map((dataUrl, index) => {
+      const entry = namesRef.current[index]
+
+      return entry?.dataUrl === dataUrl ? entry : undefined
+    })
+
+  useEffect(() => {
+    valueRef.current = value
+  }, [value])
 
   const addFiles = async (files: File[]) => {
     const images = files.filter((file) => file.type.startsWith('image/'))
@@ -89,9 +103,10 @@ export function ImageUpload({ onChange, className }: ImageUploadProps) {
       return
     }
 
-    const batchSize = sumSize(images)
+    const batchSize = sumSize(images.map((file) => file.size))
+    const currentSize = sumSize(valueRef.current.map(getDataUrlSize))
 
-    if (sumSize(itemsRef.current) + pendingSizeRef.current + batchSize > MAX_TOTAL_SIZE) {
+    if (currentSize + pendingSizeRef.current + batchSize > MAX_TOTAL_SIZE) {
       setError(ERROR_TOTAL_SIZE)
       return
     }
@@ -101,14 +116,13 @@ export function ImageUpload({ onChange, className }: ImageUploadProps) {
 
     try {
       const dataUrls = await Promise.all(images.map(readAsDataUrl))
-      const added = images.map((file, index) => ({
-        id: nextIdRef.current++,
-        name: file.name,
-        size: file.size,
-        dataUrl: dataUrls[index],
-      }))
+      const current = valueRef.current
 
-      updateItems([...itemsRef.current, ...added])
+      namesRef.current = [
+        ...getKnownNames(current),
+        ...dataUrls.map((dataUrl, index) => ({ dataUrl, name: images[index].name })),
+      ]
+      onChange([...current, ...dataUrls])
     } catch {
       setError(ERROR_READ)
     } finally {
@@ -146,9 +160,10 @@ export function ImageUpload({ onChange, className }: ImageUploadProps) {
     void addFiles(Array.from(e.dataTransfer.files))
   }
 
-  const handleRemove = (id: number) => {
+  const handleRemove = (indexToRemove: number) => {
     setError(null)
-    updateItems(itemsRef.current.filter((item) => item.id !== id))
+    namesRef.current = getKnownNames(value).filter((_, index) => index !== indexToRemove)
+    onChange(value.filter((_, index) => index !== indexToRemove))
   }
 
   return (
@@ -182,23 +197,28 @@ export function ImageUpload({ onChange, className }: ImageUploadProps) {
         </p>
       )}
 
-      {items.length > 0 && (
+      {value.length > 0 && (
         <ul className={styles.list} aria-label="Выбранные изображения">
-          {items.map((item, index) => (
-            <li key={item.id} className={styles.item}>
-              <span className={styles.name}>
-                {index + 1}. {item.name}
-              </span>
-              <Button
-                className={styles.removeButton}
-                label={`Удалить ${item.name}`}
-                mode="icon"
-                iconName="close"
-                isLabelHidden
-                onClick={() => handleRemove(item.id)}
-              />
-            </li>
-          ))}
+          {value.map((dataUrl, index) => {
+            const entry = namesRef.current[index]
+            const name = entry?.dataUrl === dataUrl ? entry.name : `Изображение ${index + 1}`
+
+            return (
+              <li key={index} className={styles.item}>
+                <span className={styles.name}>
+                  {index + 1}. {name}
+                </span>
+                <Button
+                  className={styles.removeButton}
+                  label={`Удалить ${name}`}
+                  mode="icon"
+                  iconName="close"
+                  isLabelHidden
+                  onClick={() => handleRemove(index)}
+                />
+              </li>
+            )
+          })}
         </ul>
       )}
     </div>
