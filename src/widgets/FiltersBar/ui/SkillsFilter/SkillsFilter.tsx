@@ -8,6 +8,8 @@ import type { Category } from '@/shared/types'
 
 import styles from './SkillsFilter.module.css'
 
+const VISIBLE_CATEGORIES_COUNT = 3
+
 export type SkillsFilterProps = {
   options: Category[]
   value: string[]
@@ -16,6 +18,9 @@ export type SkillsFilterProps = {
 
 export function SkillsFilter({ options, value, onChange }: SkillsFilterProps) {
   const [expandedIds, setExpandedIds] = useState<string[]>([])
+  const [isExpanded, setIsExpanded] = useState(false)
+
+  const visibleOptions = isExpanded ? options : options.slice(0, VISIBLE_CATEGORIES_COUNT)
 
   const selected = new Set(value)
 
@@ -43,7 +48,7 @@ export function SkillsFilter({ options, value, onChange }: SkillsFilterProps) {
 
       <div className={styles.content}>
         <ul className={styles.categories}>
-          {options.map((category) => {
+          {visibleOptions.map((category) => {
             const total = category.subcategories.length
             const selectedCount = category.subcategories.filter((sub) =>
               selected.has(sub.id),
@@ -68,7 +73,6 @@ export function SkillsFilter({ options, value, onChange }: SkillsFilterProps) {
                     type="button"
                     className={styles.toggle}
                     aria-expanded={isExpanded}
-                    aria-controls={subcategoriesId}
                     aria-label={toggleLabel}
                     onClick={() => toggleExpanded(category.id)}
                   >
@@ -97,15 +101,17 @@ export function SkillsFilter({ options, value, onChange }: SkillsFilterProps) {
           })}
         </ul>
 
-        {/* Заглушка: состояние по клику в макете не описано */}
-        <Button
-          label="Все категории"
-          mode="link"
-          iconName="chevronDown"
-          iconPosition="right"
-          className={styles.allCategories}
-          onClick={() => {}}
-        />
+        {options.length > VISIBLE_CATEGORIES_COUNT && (
+          <Button
+            label={isExpanded ? 'Свернуть' : 'Все категории'}
+            mode="link"
+            iconName="chevronDown"
+            iconPosition="right"
+            className={`${styles.allCategories} ${isExpanded ? styles.allCategoriesExpanded : ''}`}
+            aria-expanded={isExpanded}
+            onClick={() => setIsExpanded((prev) => !prev)}
+          />
+        )}
       </div>
     </section>
   )

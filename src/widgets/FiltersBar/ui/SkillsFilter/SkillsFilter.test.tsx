@@ -28,6 +28,13 @@ const categories: Category[] = [
       { id: 'sub_german', name: 'Немецкий' },
     ],
   },
+  ...Array.from({ length: 4 }, (_, index) => ({
+    id: `category_extra_${index + 3}`,
+    name: `Дополнительная категория ${index + 3}`,
+    color: '#EEEEEE',
+    icon: 'globe' as const,
+    subcategories: [{ id: `sub_extra_${index + 3}`, name: `Дополнительный навык ${index + 3}` }],
+  })),
 ]
 
 const businessIds = ['sub_team', 'sub_marketing', 'sub_sales']
@@ -196,12 +203,68 @@ describe('SkillsFilter: раскрытие категорий', () => {
 })
 
 describe('SkillsFilter: кнопка «Все категории»', () => {
-  it('отображается и пока ничего не делает', async () => {
-    const { onChange, user } = setup()
+  it('по умолчанию показывает только первые три категории', () => {
+    setup()
+
+    expect(getCategory('Бизнес и карьера')).toBeInTheDocument()
+    expect(getCategory('Иностранные языки')).toBeInTheDocument()
+    expect(getCategory('Дополнительная категория 3')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('checkbox', { name: 'Дополнительная категория 4' }),
+    ).not.toBeInTheDocument()
+
+    expect(screen.getByRole('button', { name: 'Все категории' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+  })
+
+  it('раскрывает все категории и при повторном клике сворачивает список', async () => {
+    const { user } = setup()
 
     await user.click(screen.getByRole('button', { name: 'Все категории' }))
 
-    expect(onChange).not.toHaveBeenCalled()
-    expect(screen.getAllByRole('checkbox')).toHaveLength(categories.length)
+    expect(getCategory('Дополнительная категория 6')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Свернуть' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Свернуть' }))
+
+    expect(
+      screen.queryByRole('checkbox', { name: 'Дополнительная категория 6' }),
+    ).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Все категории' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+  })
+
+  it('сохраняет выбор в скрытой категории после сворачивания', async () => {
+    const { onChange, user } = setup()
+
+    // 1. Показываем все категории
+    await user.click(screen.getByRole('button', { name: 'Все категории' }))
+
+    // 2. Раскрываем нужную категорию, чтобы её подкатегории попали в DOM
+    await user.click(getToggle('Дополнительная категория 6'))
+    await user.click(getCategory('Дополнительный навык 6'))
+
+    expect(onChange).toHaveBeenLastCalledWith(['sub_extra_6'])
+
+    // 3. Сворачиваем список категорий — подкатегории исчезают из DOM
+    await user.click(screen.getByRole('button', { name: 'Свернуть' }))
+    expect(
+      screen.queryByRole('checkbox', { name: 'Дополнительный навык 6' }),
+    ).not.toBeInTheDocument()
+
+    // 4. Снова показываем все категории — выбор должен сохраниться
+    await user.click(screen.getByRole('button', { name: 'Все категории' }))
+
+    // Категория остаётся раскрытой благодаря expandedIds,
+    // поэтому подкатегория снова в DOM и отмечена
+    expect(getCategory('Дополнительный навык 6')).toBeChecked()
+    expect(getCategory('Дополнительная категория 6')).toBeChecked()
   })
 })
