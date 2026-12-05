@@ -12,10 +12,12 @@ import {
 import { buildUserCards, selectUsers, selectUsersStatus, UserCard } from '@/entities/user'
 import type { UserCardData } from '@/entities/user'
 import { filterUsers, selectFilters, useFilterChips } from '@/features/filters'
+import { selectAuthUser } from '@/features/auth'
+import { favoritesSelector, toggleLike } from '@/features/favorites'
 import { ROUTES } from '@/shared/lib/constants'
 import { Button } from '@/shared/ui/Button'
 import { useInfiniteScroll } from '@/shared/hooks/useInfiniteScroll'
-import { useAppSelector } from '@/store/hooks'
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { CardsSection } from '@/widgets/CardsSection'
 import { FiltersBar } from '@/widgets/FiltersBar'
 
@@ -116,6 +118,9 @@ function CatalogSections({
 
 export default function CatalogPage() {
   const navigate = useNavigate()
+  const dispatch = useAppDispatch()
+  const authUser = useAppSelector(selectAuthUser)
+  const favoriteIds = useAppSelector((state) => favoritesSelector(state, authUser?.id ?? null))
 
   const users = useAppSelector(selectUsers)
   const skills = useAppSelector(selectSkills)
@@ -164,20 +169,27 @@ export default function CatalogPage() {
   }
 
   const renderCards = (cards: UserCardData[]) =>
-    cards.map((card) => (
-      <UserCard
+    cards.map((card) => {
+      const isLiked = favoriteIds.includes(card.userId)
+      return <UserCard
         key={card.userId}
         avatarUrl={card.avatarUrl}
         name={card.name}
         subtitle={card.subtitle}
         teachTag={card.teachTag}
         learnTags={card.learnTags}
-        likesCount={card.likesCount}
-        isLiked={false}
-        onLikeClick={() => {}}
+        likesCount={card.likesCount + Number(isLiked)}
+        isLiked={isLiked}
+        onLikeClick={() => {
+          if (!authUser) {
+            navigate(ROUTES.LOGIN)
+            return
+          }
+          dispatch(toggleLike({ currentUserId: authUser.id, userId: card.userId }))
+        }}
         onDetailsClick={() => navigate(generatePath(ROUTES.SKILL, { id: card.skillId }))}
       />
-    ))
+    })
 
   return (
     <div className={styles.catalog}>
