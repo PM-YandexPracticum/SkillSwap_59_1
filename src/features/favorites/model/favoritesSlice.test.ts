@@ -104,7 +104,7 @@ describe('favorite slice tests', () => {
     const store = configureStore({
       reducer: {
         favorites: favoritesReducer,
-        other: (state = 0, action: { type: string }) =>
+        other: (state: number = 0, action: { type: string }) =>
           action.type === 'other/bump' ? state + 1 : state,
       },
       preloadedState: {
