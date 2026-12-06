@@ -29,6 +29,7 @@ import {
   setSearchQuery,
   setGender,
 } from '@/features/filters'
+import { attachFavoritesPersistence, loadFavoritesFromStorage } from '@/store'
 
 import CatalogPage from './index'
 
@@ -66,7 +67,14 @@ function setup() {
       auth: authReducer,
       favorites: favoritesReducer,
     },
+    preloadedState: {
+      favorites: {
+        favoritesIds: loadFavoritesFromStorage(),
+      },
+    },
   })
+
+  attachFavoritesPersistence(store)
 
   const users: User[] = Array.from(
     { length: 14 },
