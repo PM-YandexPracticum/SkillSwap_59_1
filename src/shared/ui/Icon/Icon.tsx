@@ -31,6 +31,7 @@ export type IconName =
   | 'more-square'
   | 'done'
   | 'bell-large'
+  | 'lightbulb'
 interface IconProps {
   name: IconName
   className?: string
