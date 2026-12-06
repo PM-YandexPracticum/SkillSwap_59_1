@@ -1,4 +1,5 @@
 import { generatePath, useNavigate, useParams, useLocation } from 'react-router-dom'
+import { useState } from 'react'
 
 import { selectCities, selectCitiesStatus } from '@/entities/city'
 import {
@@ -10,24 +11,32 @@ import {
   SkillCard,
 } from '@/entities/skill'
 import { selectUserById, selectUsers, selectUsersStatus, UserCard } from '@/entities/user'
+
 import { useIsFavorite } from '@/shared/hooks/useIsFavorite'
 import { toggleLike } from '@/features/favorites'
 import { selectAuthUser } from '@/features/auth'
+import { proposeExchange, selectIsExchangeProposed } from '@/features/notifications'
 
 import { ROUTES } from '@/shared/lib/constants'
 import { calcAge } from '@/shared/lib/helpers'
 import { CardSlider } from '@/shared/ui/CardSlider'
+import { InfoModal } from '@/shared/ui/InfoModal'
+import { Icon } from '@/shared/ui/Icon'
+
 import { useAppSelector, useAppDispatch } from '@/store/hooks'
 import { CardsSection } from '@/widgets/CardsSection'
 import { Button } from '@/shared/ui/Button'
 
 import styles from './SkillPage.module.css'
+import cn from 'classnames'
+
 
 export default function SkillPage() {
   const dispatch = useAppDispatch()
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const location = useLocation()
+  const [isInfoOpen, setIsInfoOpen] = useState(false)
 
   const skill = useAppSelector((state) => (id ? selectSkillById(state, id) : undefined))
 
@@ -46,6 +55,10 @@ export default function SkillPage() {
   const usersStatus = useAppSelector(selectUsersStatus)
   const citiesStatus = useAppSelector(selectCitiesStatus)
   const categoriesStatus = useAppSelector(selectCategoriesStatus)
+
+  const isExchangeRequested = useAppSelector((state) =>
+    selectIsExchangeProposed(state, currentUser?.id ?? '', skill?.id ?? ''),
+  )
 
   const statuses = [skillsStatus, usersStatus, citiesStatus, categoriesStatus]
 
@@ -102,6 +115,26 @@ export default function SkillPage() {
     return <p>Не удалось подготовить данные страницы</p>
   }
 
+  const handleClickExchange = async () => {
+    if (!currentUser) {
+      navigate(ROUTES.LOGIN, { state: { from: location.pathname } })
+      return
+    }
+
+    const result = await dispatch(
+      proposeExchange({
+        fromUserId: currentUser.id, 
+        skillId: skill.id,
+        skillTitle: skill.title,
+        recipientId: skill.authorId
+      })
+    );
+
+    if (proposeExchange.fulfilled.match(result)) {
+      setIsInfoOpen(true)
+    }
+  }
+
   return (
     <div className={styles.page}>
       {/* Основная часть страницы */}
@@ -135,10 +168,13 @@ export default function SkillPage() {
             subcategoryName={teachTag.label}
             mainActions={
               <Button
-                className={styles.exchangeButton}
-                label="Предложить обмен"
-                mode="primary"
-                onClick={() => {}}
+                className={cn(styles.exchangeButton, currentUser?.id === skill.authorId && styles.visuallyHidden)}
+                label={isExchangeRequested ? "Обмен предложен" : "Предложить обмен"}
+                iconPosition='left'
+                iconName={isExchangeRequested ? "clock" : undefined}
+                mode={isExchangeRequested ? "secondary": "primary"}
+                onClick={handleClickExchange}
+                isDisabled={isExchangeRequested ? true : false}
               />
             }
             additionalActions={
@@ -177,6 +213,13 @@ export default function SkillPage() {
                 />
               </>
             }
+          />
+          <InfoModal 
+            isOpen={isInfoOpen}
+            onClose={() => {setIsInfoOpen(false)}}
+            icon = {<Icon name="bell-large" />}
+            title='Вы предложили обмен'
+            text='Теперь дождитесь подтверждения. Вам придёт уведомление'
           />
         </div>
       </div>
