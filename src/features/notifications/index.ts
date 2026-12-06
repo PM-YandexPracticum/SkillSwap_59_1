@@ -24,3 +24,5 @@ export type { AppNotification, ExchangeRequest, NotificationKind } from './model
 export { NotificationItem } from './ui/NotificationItem'
 export type { NotificationItemProps } from './ui/NotificationItem'
 export { useNotificationClick } from './model/useNotificationClick'
+export { NotificationsWidget } from './ui/NotificationsWidget'
+export type { NotificationsWidgetProps } from './ui/NotificationsWidget'
