@@ -1,5 +1,4 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
-import { LOCAL_STORAGE_KEYS } from '@/shared/lib/constants'
 
 export type FavoritesState = {
   favoritesIds: Record<string, string[]>
@@ -9,36 +8,25 @@ type ToggleLikePayload = {
   userId: string
 }
 
-const getFromStorage = (): Record<string, string[]> => {
-  try {
-    const data = localStorage.getItem(LOCAL_STORAGE_KEYS.FAVORITES)
-
-    if (!data) return {}
-
-    const parsedData = JSON.parse(data)
-    // Старый формат не содержит информации о владельце избранного.
-    if (!parsedData || typeof parsedData !== 'object' || Array.isArray(parsedData)) {
-      return {}
-    }
-
-    const favorites: Record<string, string[]> = {}
-
-    for (const [userId, ids] of Object.entries(parsedData)) {
-      if (Array.isArray(ids) && ids.every((id) => typeof id === 'string')) {
-        favorites[userId] = ids
-      }
-    }
-
-    return favorites
-  } catch {
-    return {}
-  }
+const initialState: FavoritesState = {
+  favoritesIds: {},
 }
 
-const initialState = (): FavoritesState => ({
-  favoritesIds: getFromStorage(),
-})
 const emptyFavorites: string[] = []
+
+const favoritesSetCache = new WeakMap<string[], ReadonlySet<string>>()
+
+const getFavoritesSet = (ids: string[]): ReadonlySet<string> => {
+  let favoritesSet = favoritesSetCache.get(ids)
+
+  if (!favoritesSet) {
+    favoritesSet = new Set(ids)
+    favoritesSetCache.set(ids, favoritesSet)
+  }
+
+  return favoritesSet
+}
+
 const favoritesSlice = createSlice({
   name: 'favorites',
   initialState,
@@ -46,8 +34,12 @@ const favoritesSlice = createSlice({
     favoritesSelector: (state, currentUserId: string | null) =>
       currentUserId ? (state.favoritesIds[currentUserId] ?? emptyFavorites) : emptyFavorites,
 
-    isUserFavoritesSelector: (state, currentUserId: string | null, userId: string) =>
-      currentUserId ? (state.favoritesIds[currentUserId]?.includes(userId) ?? false) : false,
+    isUserFavoritesSelector: (state, currentUserId: string | null, userId: string) => {
+      if (!currentUserId) return false
+
+      const favorites = state.favoritesIds[currentUserId]
+      return favorites ? getFavoritesSet(favorites).has(userId) : false
+    },
   },
 
   reducers: {
@@ -68,8 +60,6 @@ const favoritesSlice = createSlice({
       } else {
         favorites.splice(favoritesIdx, 1)
       }
-
-      localStorage.setItem(LOCAL_STORAGE_KEYS.FAVORITES, JSON.stringify(state.favoritesIds))
     },
   },
 })

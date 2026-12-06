@@ -13,6 +13,7 @@ import { favoritesReducer } from '@/features/favorites'
 import { filtersReducer, setCityIds, setSearchQuery } from '@/features/filters'
 import { LOCAL_STORAGE_KEYS, ROUTES } from '@/shared/lib/constants'
 import type { Skill, User } from '@/shared/types'
+import { attachFavoritesPersistence } from '@/store'
 
 import FavoritesPage from './index'
 
@@ -75,7 +76,7 @@ function createMemoryStorage() {
 }
 
 function createTestStore(currentUserId: string, favoritesIds: Record<string, string[]>) {
-  return configureStore({
+  const store = configureStore({
     reducer: {
       users: usersReducer,
       skills: skillsReducer,
@@ -121,6 +122,10 @@ function createTestStore(currentUserId: string, favoritesIds: Record<string, str
       favorites: { favoritesIds },
     },
   })
+
+  attachFavoritesPersistence(store)
+
+  return store
 }
 
 function renderPage(store: ReturnType<typeof createTestStore>) {
