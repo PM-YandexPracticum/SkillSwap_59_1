@@ -218,7 +218,7 @@ export default function SkillPage() {
             isOpen={isInfoOpen}
             onClose={() => {setIsInfoOpen(false)}}
             icon = {<Icon name="bell-large" />}
-            title='Вы предложили обмен'
+            title={`Вы предложили обмен пользователю: ${author.name}`}
             text='Теперь дождитесь подтверждения. Вам придёт уведомление'
           />
         </div>
