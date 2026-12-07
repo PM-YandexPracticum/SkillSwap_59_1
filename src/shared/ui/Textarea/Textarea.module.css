@@ -67,3 +67,41 @@
 .hintText {
   color: var(--color-text-secondary);
 }
+
+.textareaContainer {
+  position: relative;
+  display: flex;
+  width: 100%;
+}
+
+/* сохраняем минимальную высоту поля профиля до и после редактирования */
+.textareaEditable {
+  min-height: 120px;
+}
+
+/* оставляем место справа для кнопки редактирования */
+.textareaWithEdit {
+  padding-right: calc(var(--space-20) + var(--space-lg) + var(--space-sm));
+}
+
+.editButton {
+  position: absolute;
+  top: 50%;
+  right: var(--space-20);
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.editButton:hover {
+  color: var(--color-text);
+}
+
+.editIcon {
+  width: var(--space-lg);
+  height: var(--space-lg);
+}

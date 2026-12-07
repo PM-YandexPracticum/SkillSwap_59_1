@@ -138,4 +138,52 @@ describe('Textarea', () => {
 
     expect(field).toHaveValue('Научу рисовать акварелью')
   })
+    it('поле без editable доступно для редактирования сразу', () => {
+    render(<Textarea label="О себе" />)
+
+    expect(screen.getByLabelText('О себе')).not.toHaveAttribute('readonly')
+    expect(
+      screen.queryByRole('button', { name: 'Редактировать: О себе' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('разрешает редактирование поля после клика на карандаш', async () => {
+    const user = userEvent.setup()
+
+    render(
+      <Textarea
+        label="О себе"
+        defaultValue="Люблю учиться новому"
+        editable
+      />,
+    )
+
+    const textarea = screen.getByLabelText('О себе')
+    const editButton = screen.getByRole('button', {
+      name: 'Редактировать: О себе',
+    })
+
+    expect(textarea).toHaveAttribute('readonly')
+    expect(textarea).toHaveValue('Люблю учиться новому')
+    expect(editButton).toHaveAttribute('type', 'button')
+
+    await user.click(editButton)
+
+    expect(textarea).not.toHaveAttribute('readonly')
+    expect(editButton).not.toBeInTheDocument()
+
+    await user.clear(textarea)
+    await user.type(textarea, 'Люблю путешествовать')
+
+    expect(textarea).toHaveValue('Люблю путешествовать')
+  })
+
+  it('не разрешает редактирование отключенного поля', () => {
+    render(<Textarea label="О себе" editable disabled />)
+
+    expect(screen.getByLabelText('О себе')).toBeDisabled()
+    expect(
+      screen.getByRole('button', { name: 'Редактировать: О себе' }),
+    ).toBeDisabled()
+  })
 })

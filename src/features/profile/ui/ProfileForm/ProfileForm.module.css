@@ -1,0 +1,44 @@
+.form {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: clamp(40px, calc(100% - 704px), 196px);
+  width: 100%;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: 100%;
+  max-width: 460px;
+  min-width: 0;
+}
+
+.emailGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+}
+
+.passwordLink.passwordLink {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  color: var(--color-link);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+}
+
+.saveButton {
+  width: 100%;
+  margin-top: var(--space-md);
+}
+
+.avatar {
+  flex-shrink: 0;
+}

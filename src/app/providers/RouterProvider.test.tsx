@@ -16,6 +16,10 @@ vi.mock('@/pages/CatalogPage', () => ({
   },
 }))
 
+vi.mock('@/pages/ProfilePage', () => ({
+  default: () => <h1>ProfilePage</h1>,
+}))
+
 vi.mock('@/pages/FavoritesPage', () => ({
   default: () => <h1>FavoritesPage</h1>,
 }))

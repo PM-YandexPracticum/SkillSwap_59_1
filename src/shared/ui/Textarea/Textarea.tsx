@@ -4,21 +4,40 @@ import {
   useId,
   useLayoutEffect,
   useRef,
+  useState,
   type ChangeEvent,
   type TextareaHTMLAttributes,
 } from 'react'
 import cn from 'classnames'
+import { Icon } from '@/shared/ui/Icon'
 import styles from './Textarea.module.css'
 
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label: string
   error?: string | boolean
   hint?: string
+  editable?: boolean
 }
 
 // forwardRef нужен для корректной работы с register из react-hook-form
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ label, error, hint, className, id, value, onChange, ...rest }, ref) => {
+  (
+    {
+      label,
+      error,
+      hint,
+      className,
+      id,
+      value,
+      onChange,
+      editable = false,
+      readOnly,
+      disabled,
+      ...rest
+    },
+    ref,
+  ) => {
+    const [isEditing, setIsEditing] = useState(false)
     const generatedId = useId()
     const textareaId = id ?? generatedId
     const errorId = `${textareaId}-error`
@@ -52,15 +71,14 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     // useLayoutEffect считает высоту до отрисовки, поэтому поле не «прыгает»
     useLayoutEffect(() => {
       adjustHeight()
-    }, [adjustHeight, value])
+    }, [adjustHeight, value, isEditing])
 
     const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
       onChange?.(event)
       adjustHeight()
     }
 
-    const errorMessage =
-      typeof error === 'string' && error.trim().length > 0 ? error : null
+    const errorMessage = typeof error === 'string' && error.trim().length > 0 ? error : null
     const hasError = error === true || errorMessage !== null
 
     // скринридер читает то, что сейчас показано под полем
@@ -72,17 +90,47 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           {label}
         </label>
 
-        <textarea
-          rows={1}
-          {...rest}
-          ref={setRefs}
-          id={textareaId}
-          value={value}
-          onChange={handleChange}
-          className={cn(styles.textarea, hasError && styles.textareaError)}
-          aria-invalid={hasError || undefined}
-          aria-describedby={describedBy}
-        />
+        <div className={styles.textareaContainer}>
+          <textarea
+            rows={1}
+            {...rest}
+            ref={setRefs}
+            id={textareaId}
+            value={value}
+            onChange={handleChange}
+            className={cn(
+              styles.textarea,
+              editable && styles.textareaEditable,
+              hasError && styles.textareaError,
+              editable && !isEditing && !readOnly && styles.textareaWithEdit,
+            )}
+            aria-invalid={hasError || undefined}
+            aria-describedby={describedBy}
+            readOnly={readOnly || (editable && !isEditing)}
+            disabled={disabled}
+          />
+
+          {editable && !isEditing && !readOnly && (
+            <button
+              type="button"
+              onClick={() => {
+                setIsEditing(true)
+                const element = innerRef.current
+                if (!element) return
+
+                element.focus()
+
+                const end = element.value.length
+                element.setSelectionRange(end, end)
+              }}
+              aria-label={`Редактировать: ${label}`}
+              className={styles.editButton}
+              disabled={disabled}
+            >
+              <Icon name="edit" className={styles.editIcon} />
+            </button>
+          )}
+        </div>
 
         {/* ошибка заменяет подсказку */}
         {errorMessage ? (
