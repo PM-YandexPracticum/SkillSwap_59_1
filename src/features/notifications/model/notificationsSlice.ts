@@ -6,6 +6,7 @@ import type { AppNotification, ExchangeRequest } from './types'
 export interface NotificationsState {
   requests: ExchangeRequest[]
   items: AppNotification[]
+  isPanelOpen: boolean
 }
 
 interface StateWithNotifications {
@@ -52,21 +53,18 @@ const createId = (prefix: string) =>
 // уведомление хранит только relatedRequestId, поэтому владельца берём из заявки
 const getUserRequestIds = (state: NotificationsState, userId: string) =>
   new Set(
-    state.requests
-      .filter((request) => request.fromUserId === userId)
-      .map((request) => request.id),
+    state.requests.filter((request) => request.fromUserId === userId).map((request) => request.id),
   )
 
 const getInitialState = (): NotificationsState => ({
   requests: loadList<ExchangeRequest>(LOCAL_STORAGE_KEYS.REQUESTS),
   items: loadList<AppNotification>(LOCAL_STORAGE_KEYS.NOTIFICATIONS),
+  isPanelOpen: false,
 })
 
-const selectAllRequests = (state: StateWithNotifications) =>
-  state.notifications.requests
+const selectAllRequests = (state: StateWithNotifications) => state.notifications.requests
 
-const selectAllItems = (state: StateWithNotifications) =>
-  state.notifications.items
+const selectAllItems = (state: StateWithNotifications) => state.notifications.items
 
 const selectUserIdArg = (_state: StateWithNotifications, userId: string) => userId
 
@@ -83,20 +81,21 @@ export const selectNotifications = createSelector(
   },
 )
 
-export const selectUnreadNotifications = createSelector(
-  [selectNotifications],
-  (items) => items.filter((item) => !item.isRead),
+export const selectUnreadNotifications = createSelector([selectNotifications], (items) =>
+  items.filter((item) => !item.isRead),
 )
 
-export const selectReadNotifications = createSelector(
-  [selectNotifications],
-  (items) => items.filter((item) => item.isRead),
+export const selectReadNotifications = createSelector([selectNotifications], (items) =>
+  items.filter((item) => item.isRead),
 )
 
 export const selectHasUnreadNotifications = createSelector(
   [selectUnreadNotifications],
   (items) => items.length > 0,
 )
+
+export const selectIsNotificationsPanelOpen = (state: StateWithNotifications) =>
+  state.notifications.isPanelOpen
 
 export const selectIsExchangeProposed = (
   state: StateWithNotifications,
@@ -110,10 +109,7 @@ export const proposeExchange = createAsyncThunk<
   { state: StateWithNotifications; rejectValue: ProposeExchangeError }
 >(
   'notifications/proposeExchange',
-  async (
-    { fromUserId, skillId, skillTitle, recipientId },
-    { getState, rejectWithValue },
-  ) => {
+  async ({ fromUserId, skillId, skillTitle, recipientId }, { getState, rejectWithValue }) => {
     if (selectIsExchangeProposed(getState(), fromUserId, skillId)) {
       return rejectWithValue('already_proposed')
     }
@@ -147,6 +143,14 @@ const notificationsSlice = createSlice({
   name: 'notifications',
   initialState: getInitialState,
   reducers: {
+    openNotificationsPanel(state) {
+      state.isPanelOpen = true
+    },
+
+    closeNotificationsPanel(state) {
+      state.isPanelOpen = false
+    },
+
     markAsRead(state, action: PayloadAction<string>) {
       const notification = state.items.find((item) => item.id === action.payload)
 
@@ -180,9 +184,21 @@ const notificationsSlice = createSlice({
       state.items.unshift(action.payload.notification)
       persist(state)
     })
+    .addCase('auth/resetAuthUser', (state) => {
+      state.isPanelOpen = false
+    })
+    .addCase('auth/setAuthUser', (state) => {
+      state.isPanelOpen = false
+    })
   },
 })
 
-export const { markAsRead, markAllAsRead, clearRead } = notificationsSlice.actions
+export const {
+  markAsRead,
+  markAllAsRead,
+  clearRead,
+  openNotificationsPanel,
+  closeNotificationsPanel,
+} = notificationsSlice.actions
 
 export default notificationsSlice.reducer

@@ -1,0 +1,27 @@
+.wrapper {
+  display: inline-flex;
+  align-items: center;
+}
+
+.trigger {
+  position: relative;
+  display: inline-flex;
+}
+
+.indicator {
+  position: absolute;
+  top: var(--space-xs);
+  right: var(--space-xs);
+  width: var(--space-base);
+  height: var(--space-base);
+  border-radius: 50%;
+  background-color: #e0796e;
+  pointer-events: none;
+}
+
+.panel {
+  position: absolute;
+  top: 100%;
+  right: 36px;
+  z-index: 20;
+}

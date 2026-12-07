@@ -49,6 +49,7 @@ function createStore(items: AppNotification[]) {
           makeRequest('req_2', 'user_3', 'skill_2'),
         ],
         items,
+        isPanelOpen: false,
       },
     },
   })

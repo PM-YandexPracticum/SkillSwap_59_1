@@ -7,6 +7,7 @@ import { Button } from '@/shared/ui/Button'
 import { Logo } from '@/shared/ui/Logo'
 import { SearchInput } from '@/shared/ui/SearchInput'
 import { UserMenu } from '@/features/auth/ui/UserMenu'
+import { NotificationsBell } from '@/features/notifications'
 import { AllSkillsList } from '@/widgets/AllSkillsList'
 import type { User } from '@/shared/types'
 
@@ -102,13 +103,7 @@ export function Header({ className, user }: HeaderProps) {
 
           {user && (
             <>
-              <Button
-                label="Уведомления"
-                mode="icon"
-                iconName="bell"
-                isLabelHidden
-                onClick={() => {}}
-              />
+              <NotificationsBell />
 
               <Button
                 label="Избранное"

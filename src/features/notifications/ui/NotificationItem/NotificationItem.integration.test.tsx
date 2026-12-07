@@ -26,6 +26,7 @@ function createTestStore() {
     },
     preloadedState: {
       notifications: {
+        isPanelOpen: false,
         requests: [],
         items: [
           notification,
