@@ -115,4 +115,46 @@ describe('FormInput', () => {
 
     expect(input).toHaveValue('petrov@mail.ru')
   })
+    it('поле без editable доступно для редактирования сразу', () => {
+    render(<FormInput label="Имя" />)
+
+    expect(screen.getByLabelText('Имя')).not.toHaveAttribute('readonly')
+    expect(
+      screen.queryByRole('button', { name: 'Редактировать: Имя' })
+    ).not.toBeInTheDocument()
+  })
+
+  it('разрешает редактирование поля после клика на карандаш', async () => {
+    const user = userEvent.setup()
+
+    render(<FormInput label="Имя" defaultValue="Мария" editable />)
+
+    const input = screen.getByLabelText('Имя')
+    const editButton = screen.getByRole('button', {
+      name: 'Редактировать: Имя',
+    })
+
+    expect(input).toHaveAttribute('readonly')
+    expect(input).toHaveValue('Мария')
+    expect(editButton).toHaveAttribute('type', 'button')
+
+    await user.click(editButton)
+
+    expect(input).not.toHaveAttribute('readonly')
+    expect(editButton).not.toBeInTheDocument()
+
+    await user.clear(input)
+    await user.type(input, 'Анна')
+
+    expect(input).toHaveValue('Анна')
+  })
+
+  it('не разрешает редактирование отключенного поля', () => {
+    render(<FormInput label="Имя" editable disabled />)
+
+    expect(screen.getByLabelText('Имя')).toBeDisabled()
+    expect(
+      screen.getByRole('button', { name: 'Редактировать: Имя' })
+    ).toBeDisabled()
+  })
 })

@@ -1,0 +1,58 @@
+.page {
+  display: grid;
+  grid-template-columns: 324px minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--space-lg);
+  padding-block: var(--space-xl) var(--space-60);
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-40);
+  background-color: var(--color-bg-secondary);
+  border-radius: var(--radius-lg);
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-base);
+  width: 100%;
+  min-height: var(--size-xl);
+  padding: var(--space-base) var(--space-20);
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  text-align: left;
+}
+
+.menuItem:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.menuItemActive {
+  background-color: var(--color-primary-hover);
+}
+
+.menuIcon {
+  flex-shrink: 0;
+  width: var(--size-sm);
+  height: var(--size-sm);
+}
+
+.content {
+  min-width: 0;
+  padding: var(--space-60);
+  background-color: var(--color-bg-secondary);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.status {
+  margin: 0;
+  padding: var(--space-60) 0;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
