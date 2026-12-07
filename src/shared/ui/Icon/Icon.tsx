@@ -35,6 +35,8 @@ export type IconName =
   | 'message-text'
   | 'user'
   | 'lightbulb'
+  | 'lightbulb-large'
+  | 'avatar-register'
 interface IconProps {
   name: IconName
   className?: string

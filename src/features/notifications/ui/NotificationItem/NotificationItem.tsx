@@ -2,6 +2,7 @@ import { Button } from '@/shared/ui/Button'
 import { formatDate } from '@/shared/lib/helpers'
 import type { AppNotification } from '../../model/types'
 import styles from './NotificationItem.module.css'
+import { Icon } from '@/shared/ui/Icon'
 
 export interface NotificationItemProps extends Pick<
   AppNotification,
@@ -49,7 +50,7 @@ export function NotificationItem({
     <article className={styles.notification}>
       <div className={styles.content}>
         <div className={styles.messageGroup}>
-          <span className={styles.icon} aria-hidden="true" />
+          <Icon name="lightbulb-large" className={styles.icon} />
 
           <div className={styles.message}>
             <p className={styles.title} title={recipientName}>
