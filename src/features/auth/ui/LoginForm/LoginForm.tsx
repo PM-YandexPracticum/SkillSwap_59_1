@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { selectUsers } from '@/entities/user'
 import { ROUTES } from '@/shared/lib/constants'
@@ -14,14 +14,22 @@ interface LoginFormValues {
   password: string
 }
 
+interface LoginLocationState {
+  from?: string
+}
+
 const INVALID_CREDENTIALS_ERROR = 'Email или пароль введен неверно'
 
 export function LoginForm() {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
+  const location = useLocation()
   const users = useAppSelector(selectUsers)
   const [authError, setAuthError] = useState<string | null>(null)
   const { register, handleSubmit } = useForm<LoginFormValues>()
+
+  const state = location.state as LoginLocationState | null
+  const from = state?.from ?? ROUTES.HOME
 
   const onSubmit = (values: LoginFormValues) => {
     const email = values.email.trim().toLowerCase()
@@ -36,7 +44,7 @@ export function LoginForm() {
 
     setAuthError(null)
     dispatch(login({ id: user.id, name: user.name, email: user.email }))
-    navigate(ROUTES.HOME)
+    navigate(from, { replace: true })
   }
 
   return (
@@ -56,7 +64,7 @@ export function LoginForm() {
         </p>
       )}
       <Button className={styles.submit} label="Войти" type="submit" onClick={() => {}} />
-      <Link className={styles.register} to={ROUTES.REGISTER}>Зарегистрироваться</Link>
+      <Link className={styles.register} to={ROUTES.REGISTER} state={state}>Зарегистрироваться</Link>
     </form>
   )
 }

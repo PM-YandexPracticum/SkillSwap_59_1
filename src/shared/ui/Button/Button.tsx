@@ -15,6 +15,7 @@ type ButtonProps = {
   'aria-pressed'?: boolean
   //пропс для выподающего меню
   'aria-expanded'?: boolean
+  isDisabled?: boolean
 }
 
 export function Button({
@@ -28,6 +29,7 @@ export function Button({
   type = 'button',
   'aria-pressed': ariaPressed,
   'aria-expanded': ariaExpanded,
+  isDisabled = false,
 }: ButtonProps) {
   return (
     <button
@@ -38,6 +40,7 @@ export function Button({
       aria-label={isLabelHidden ? label : undefined}
       aria-pressed={ariaPressed}
       aria-expanded={ariaExpanded}
+      disabled={isDisabled}
     >
       {iconName && iconPosition === 'left' && <Icon name={iconName} className={styles.iconSvg} />}
       {!isLabelHidden && <span className={styles.label}>{label}</span>}

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   act,
   cleanup,
@@ -9,7 +9,7 @@ import {
 } from '@testing-library/react'
 import { configureStore } from '@reduxjs/toolkit'
 import { Provider } from 'react-redux'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
 import { citiesReducer, loadCities } from '@/entities/city'
 import {
@@ -20,12 +20,16 @@ import {
 } from '@/entities/skill'
 import type { Skill } from '@/entities/skill'
 import { usersReducer, loadUsers } from '@/entities/user'
+import { authReducer, login, logout } from '@/features/auth'
+import { favoritesReducer } from '@/features/favorites'
+import { LOCAL_STORAGE_KEYS } from '@/shared/lib/constants'
 import type { User } from '@/entities/user'
 import {
   filtersReducer,
   setSearchQuery,
   setGender,
 } from '@/features/filters'
+import { attachFavoritesPersistence, loadFavoritesFromStorage } from '@/store'
 
 import CatalogPage from './index'
 
@@ -60,8 +64,17 @@ function setup() {
       cities: citiesReducer,
       categories: categoriesReducer,
       filters: filtersReducer,
+      auth: authReducer,
+      favorites: favoritesReducer,
+    },
+    preloadedState: {
+      favorites: {
+        favoritesIds: loadFavoritesFromStorage(),
+      },
     },
   })
+
+  attachFavoritesPersistence(store)
 
   const users: User[] = Array.from(
     { length: 14 },
@@ -133,7 +146,10 @@ function setup() {
   render(
     <Provider store={store}>
       <MemoryRouter>
-        <CatalogPage />
+        <Routes>
+          <Route path="/" element={<CatalogPage />} />
+          <Route path="/login" element={<p>Страница входа</p>} />
+        </Routes>
       </MemoryRouter>
     </Provider>,
   )
@@ -168,11 +184,103 @@ function advanceTimers(ms: number) {
   })
 }
 
+beforeEach(() => {
+  localStorage.removeItem(LOCAL_STORAGE_KEYS.AUTH_USER)
+  localStorage.removeItem(LOCAL_STORAGE_KEYS.FAVORITES)
+})
+
 afterEach(() => {
   cleanup()
   vi.useRealTimers()
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
   vi.clearAllMocks()
+  localStorage.removeItem(LOCAL_STORAGE_KEYS.AUTH_USER)
+  localStorage.removeItem(LOCAL_STORAGE_KEYS.FAVORITES)
+})
+
+describe('Избранное в каталоге', () => {
+  const firstUser = { id: 'viewer_1', name: 'Первый', email: 'first@example.com' }
+  const secondUser = { id: 'viewer_2', name: 'Второй', email: 'second@example.com' }
+
+  function cardIn(section: ReturnType<typeof getSection>, name: string) {
+    const card = section.getByRole('heading', { name }).closest('article')
+    if (!card) throw new Error('Карточка не найдена')
+    return within(card)
+  }
+
+  it('добавляет и убирает лайк, меняет число и синхронизирует копии карточки', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.999)
+    const { store } = setup()
+    act(() => { store.dispatch(login(firstUser)) })
+
+    const newestCard = cardIn(getSection('Новое'), 'Пользователь 0')
+    const recommendedCard = cardIn(getSection('Рекомендуем'), 'Пользователь 0')
+    const button = newestCard.getByRole('button', { name: 'Нравится' })
+    expect(button).toHaveAttribute('aria-pressed', 'false')
+    expect(button.parentElement).toHaveTextContent('0')
+
+    fireEvent.click(button)
+    expect(button).toHaveAttribute('aria-pressed', 'true')
+    expect(button.parentElement).toHaveTextContent('1')
+    expect(recommendedCard.getByRole('button', { name: 'Нравится' })).toHaveAttribute('aria-pressed', 'true')
+
+    fireEvent.click(button)
+    expect(button).toHaveAttribute('aria-pressed', 'false')
+    expect(button.parentElement).toHaveTextContent('0')
+    expect(store.getState().favorites.favoritesIds.viewer_1).toEqual([])
+  })
+
+  it('перенаправляет гостя на вход без добавления в избранное', () => {
+    const { store } = setup()
+    const card = cardIn(getSection('Популярное'), 'Пользователь 13')
+    fireEvent.click(card.getByRole('button', { name: 'Нравится' }))
+
+    expect(screen.getByText('Страница входа')).toBeInTheDocument()
+    expect(store.getState().favorites.favoritesIds).toEqual({})
+    expect(localStorage.getItem(LOCAL_STORAGE_KEYS.FAVORITES)).toBeNull()
+  })
+
+  it('сохраняет избранное после перезагрузки и разделяет его между пользователями', () => {
+    const { store } = setup()
+    act(() => { store.dispatch(login(firstUser)) })
+    fireEvent.click(cardIn(getSection('Популярное'), 'Пользователь 13').getByRole('button', { name: 'Нравится' }))
+
+    act(() => {
+      store.dispatch(logout())
+      store.dispatch(login(secondUser))
+    })
+    let like = cardIn(getSection('Популярное'), 'Пользователь 13').getByRole('button', { name: 'Нравится' })
+    expect(like).toHaveAttribute('aria-pressed', 'false')
+    expect(like.parentElement).toHaveTextContent('13')
+    fireEvent.click(like)
+
+    cleanup()
+    const reloaded = setup()
+    like = cardIn(getSection('Популярное'), 'Пользователь 13').getByRole('button', { name: 'Нравится' })
+    expect(like).toHaveAttribute('aria-pressed', 'true')
+    expect(like.parentElement).toHaveTextContent('14')
+    act(() => { reloaded.store.dispatch(login(firstUser)) })
+    expect(like).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(like)
+    act(() => { reloaded.store.dispatch(login(secondUser)) })
+    expect(like).toHaveAttribute('aria-pressed', 'true')
+    expect(reloaded.store.getState().favorites.favoritesIds).toEqual({ viewer_1: [], viewer_2: ['user_13'] })
+  })
+
+  it.each(['поиск', 'фильтр'])('лайк работает в результатах: %s', (mode) => {
+    const { store } = setup()
+    act(() => {
+      store.dispatch(login(firstUser))
+      if (mode === 'поиск') store.dispatch(setSearchQuery('Фотография'))
+      else store.dispatch(setGender('мужской'))
+    })
+    const card = cardIn(getSection('Подходящие предложения: 14'), 'Пользователь 0')
+    const like = card.getByRole('button', { name: 'Нравится' })
+    fireEvent.click(like)
+    expect(like).toHaveAttribute('aria-pressed', 'true')
+    expect(like.parentElement).toHaveTextContent('1')
+  })
 })
 
 describe('Проверка работы догрузки карточек каталога', () => {

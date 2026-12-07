@@ -14,7 +14,7 @@ describe('FormInput', () => {
 
   it('показывает текст ошибки только когда передана непустая строка error', () => {
     const { rerender } = render(
-      <FormInput label="Email" type="email" placeholder="Введите email" />
+      <FormInput label="Email" type="email" placeholder="Введите email" />,
     )
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -25,18 +25,14 @@ describe('FormInput', () => {
         type="email"
         placeholder="Введите email"
         error="Email или пароль введён неверно"
-      />
+      />,
     )
 
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Email или пароль введён неверно'
-    )
+    expect(screen.getByRole('alert')).toHaveTextContent('Email или пароль введён неверно')
   })
 
   it('показывает hint под полем и заменяет его ошибкой', () => {
-    const { rerender } = render(
-      <FormInput label="Пароль" type="password" hint="Надежный" />
-    )
+    const { rerender } = render(<FormInput label="Пароль" type="password" hint="Надежный" />)
 
     expect(screen.getByText('Надежный')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -47,13 +43,11 @@ describe('FormInput', () => {
         type="password"
         hint="Надежный"
         error="Пароль должен содержать не менее 8 знаков"
-      />
+      />,
     )
 
     expect(screen.queryByText('Надежный')).not.toBeInTheDocument()
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Пароль должен содержать не менее 8 знаков'
-    )
+    expect(screen.getByRole('alert')).toHaveTextContent('Пароль должен содержать не менее 8 знаков')
   })
 
   it('поддерживает состояние ошибки без текста (error={true})', () => {
@@ -69,28 +63,45 @@ describe('FormInput', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
 
     rerender(<FormInput label="Пароль" type="password" />)
-    expect(
-      screen.getByRole('button', { name: 'Показать пароль' })
-    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Показать пароль' })).toBeInTheDocument()
   })
 
   it('показывает и скрывает пароль при клике на иконку глаза', async () => {
     const user = userEvent.setup()
+
     render(<FormInput label="Пароль" type="password" placeholder="Введите пароль" />)
 
     const input = screen.getByLabelText('Пароль')
-    const toggleButton = screen.getByRole('button', { name: 'Показать пароль' })
+    const toggleButton = screen.getByRole('button', {
+      name: 'Показать пароль',
+    })
 
+    // Изначально пароль скрыт и отображается обычный глаз
     expect(input).toHaveAttribute('type', 'password')
+    expect(toggleButton.querySelector('use')).toHaveAttribute(
+      'href',
+      expect.stringContaining('#icon-eye'),
+    )
 
+    // Показываем пароль — иконка меняется на перечёркнутый глаз
     await user.click(toggleButton)
-    expect(input).toHaveAttribute('type', 'text')
-    expect(
-      screen.getByRole('button', { name: 'Скрыть пароль' })
-    ).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Скрыть пароль' }))
+    expect(input).toHaveAttribute('type', 'text')
+    expect(toggleButton).toHaveAccessibleName('Скрыть пароль')
+    expect(toggleButton.querySelector('use')).toHaveAttribute(
+      'href',
+      expect.stringContaining('#icon-eye-off'),
+    )
+
+    // Снова скрываем пароль — возвращается обычный глаз
+    await user.click(toggleButton)
+
     expect(input).toHaveAttribute('type', 'password')
+    expect(toggleButton).toHaveAccessibleName('Показать пароль')
+    expect(toggleButton.querySelector('use')).toHaveAttribute(
+      'href',
+      expect.stringContaining('#icon-eye'),
+    )
   })
 
   it('корректно подключается к react-hook-form через register', async () => {
@@ -99,12 +110,7 @@ describe('FormInput', () => {
     function TestForm() {
       const { register } = useForm<{ email: string }>()
       return (
-        <FormInput
-          label="Email"
-          type="email"
-          placeholder="Введите email"
-          {...register('email')}
-        />
+        <FormInput label="Email" type="email" placeholder="Введите email" {...register('email')} />
       )
     }
 
@@ -115,13 +121,12 @@ describe('FormInput', () => {
 
     expect(input).toHaveValue('petrov@mail.ru')
   })
-    it('поле без editable доступно для редактирования сразу', () => {
+
+  it('поле без editable доступно для редактирования сразу', () => {
     render(<FormInput label="Имя" />)
 
     expect(screen.getByLabelText('Имя')).not.toHaveAttribute('readonly')
-    expect(
-      screen.queryByRole('button', { name: 'Редактировать: Имя' })
-    ).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Редактировать: Имя' })).not.toBeInTheDocument()
   })
 
   it('разрешает редактирование поля после клика на карандаш', async () => {
@@ -153,8 +158,6 @@ describe('FormInput', () => {
     render(<FormInput label="Имя" editable disabled />)
 
     expect(screen.getByLabelText('Имя')).toBeDisabled()
-    expect(
-      screen.getByRole('button', { name: 'Редактировать: Имя' })
-    ).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Редактировать: Имя' })).toBeDisabled()
   })
 })

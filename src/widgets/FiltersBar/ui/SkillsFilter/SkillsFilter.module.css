@@ -87,3 +87,7 @@
 .allCategories svg {
   color: var(--color-text);
 }
+
+.allCategoriesExpanded svg {
+  transform: rotate(180deg);
+}

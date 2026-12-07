@@ -20,20 +20,21 @@ export type IconName =
   | 'leaf'
   | 'heart-filled'
   | 'eye'
+  | 'eye-off'
   | 'google'
   | 'apple'
   | 'calendar'
   | 'gallery-edit'
+  | 'edit'
   | 'add'
   | 'share'
   | 'more-square'
   | 'done'
   | 'bell-large'
-  | 'edit'
   | 'request'
   | 'message-text'
-  | 'idea'
   | 'user'
+  | 'lightbulb'
 interface IconProps {
   name: IconName
   className?: string

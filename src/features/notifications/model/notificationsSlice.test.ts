@@ -12,6 +12,9 @@ import notificationsReducer, {
   selectReadNotifications,
   selectRequests,
   selectUnreadNotifications,
+  openNotificationsPanel,
+  closeNotificationsPanel,
+  selectIsNotificationsPanelOpen,
 } from './notificationsSlice'
 import type { NotificationsState } from './notificationsSlice'
 import type { AppNotification, ExchangeRequest } from './types'
@@ -40,9 +43,7 @@ const makeRequest = (overrides: Partial<ExchangeRequest> = {}): ExchangeRequest 
 })
 
 // готовое уведомление; в overrides меняем только нужные поля
-const makeNotification = (
-  overrides: Partial<AppNotification> = {},
-): AppNotification => ({
+const makeNotification = (overrides: Partial<AppNotification> = {}): AppNotification => ({
   id: 'notif_1',
   kind: 'exchangeProposed',
   relatedRequestId: 'req_1',
@@ -52,7 +53,7 @@ const makeNotification = (
   ...overrides,
 })
 
-const emptyState: NotificationsState = { requests: [], items: [] }
+const emptyState: NotificationsState = { requests: [], items: [], isPanelOpen: false }
 
 // в тестовой среде localStorage может отсутствовать, поэтому подменяем его
 function createMemoryStorage() {
@@ -90,6 +91,31 @@ describe('notificationsSlice', () => {
     vi.unstubAllGlobals()
   })
 
+  describe('панель уведомлений', () => {
+    it('открывает и закрывает панель', () => {
+      const store = createTestStore()
+
+      expect(selectIsNotificationsPanelOpen(store.getState())).toBe(false)
+
+      store.dispatch(openNotificationsPanel())
+
+      expect(selectIsNotificationsPanelOpen(store.getState())).toBe(true)
+
+      store.dispatch(closeNotificationsPanel())
+
+      expect(selectIsNotificationsPanelOpen(store.getState())).toBe(false)
+    })
+
+    it('не сохраняет состояние открытия панели после перезагрузки', () => {
+      const store = createTestStore()
+
+      store.dispatch(openNotificationsPanel())
+
+      expect(selectIsNotificationsPanelOpen(store.getState())).toBe(true)
+      expect(selectIsNotificationsPanelOpen(createTestStore().getState())).toBe(false)
+    })
+  })
+
   describe('начальное состояние', () => {
     it('пустые списки, если в localStorage ничего нет', () => {
       expect(createTestStore().getState().notifications).toEqual(emptyState)
@@ -97,10 +123,7 @@ describe('notificationsSlice', () => {
 
     it('игнорирует повреждённые данные в localStorage', () => {
       localStorage.setItem(LOCAL_STORAGE_KEYS.REQUESTS, '{broken json')
-      localStorage.setItem(
-        LOCAL_STORAGE_KEYS.NOTIFICATIONS,
-        JSON.stringify({ a: 1 }),
-      )
+      localStorage.setItem(LOCAL_STORAGE_KEYS.NOTIFICATIONS, JSON.stringify({ a: 1 }))
 
       expect(createTestStore().getState().notifications).toEqual(emptyState)
     })
@@ -173,6 +196,7 @@ describe('notificationsSlice', () => {
 
   describe('действия с уведомлениями', () => {
     const state: NotificationsState = {
+      isPanelOpen: false,
       requests: [
         makeRequest({ id: 'req_1', fromUserId: 'user_1' }),
         makeRequest({ id: 'req_2', fromUserId: 'user_2' }),
@@ -223,16 +247,14 @@ describe('notificationsSlice', () => {
 
       const { requests, items } = store.getState().notifications
 
-      expect(
-        JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEYS.REQUESTS) ?? '[]'),
-      ).toEqual(requests)
-      expect(
-        JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEYS.NOTIFICATIONS) ?? '[]'),
-      ).toEqual(items)
-
-      expect(createTestStore().getState().notifications).toEqual(
-        store.getState().notifications,
+      expect(JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEYS.REQUESTS) ?? '[]')).toEqual(
+        requests,
       )
+      expect(JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEYS.NOTIFICATIONS) ?? '[]')).toEqual(
+        items,
+      )
+
+      expect(createTestStore().getState().notifications).toEqual(store.getState().notifications)
     })
 
     it('сохраняет статус «прочитано» после перезагрузки', async () => {
@@ -258,6 +280,7 @@ describe('notificationsSlice', () => {
   describe('селекторы', () => {
     const rootState = {
       notifications: {
+        isPanelOpen: false,
         requests: [
           makeRequest({ id: 'req_1', fromUserId: 'user_1', skillId: 'skill_1' }),
           makeRequest({ id: 'req_2', fromUserId: 'user_2', skillId: 'skill_2' }),
@@ -289,10 +312,7 @@ describe('notificationsSlice', () => {
     })
 
     it('отдаёт непрочитанные уведомления («Новые»)', () => {
-      expect(ids(selectUnreadNotifications(rootState, 'user_1'))).toEqual([
-        'notif_1',
-        'notif_4',
-      ])
+      expect(ids(selectUnreadNotifications(rootState, 'user_1'))).toEqual(['notif_1', 'notif_4'])
     })
 
     it('отдаёт просмотренные уведомления («Просмотренные»)', () => {
@@ -312,6 +332,7 @@ describe('notificationsSlice', () => {
 
       const allRead = {
         notifications: {
+          isPanelOpen: false,
           requests: rootState.notifications.requests,
           items: [makeNotification({ isRead: true })],
         },

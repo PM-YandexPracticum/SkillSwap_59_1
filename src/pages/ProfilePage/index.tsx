@@ -65,7 +65,7 @@ export default function ProfilePage() {
         </Link>
 
         <button type="button" className={styles.menuItem}>
-          <Icon name="idea" className={styles.menuIcon} />
+          <Icon name="lightbulb" className={styles.menuIcon} />
           Мои навыки
         </button>
 

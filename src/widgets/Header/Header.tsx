@@ -6,7 +6,8 @@ import { selectFilters, setSearchQuery } from '@/features/filters'
 import { Button } from '@/shared/ui/Button'
 import { Logo } from '@/shared/ui/Logo'
 import { SearchInput } from '@/shared/ui/SearchInput'
-import { Avatar } from '@/shared/ui/Avatar'
+import { UserMenu } from '@/features/auth/ui/UserMenu'
+import { NotificationsBell } from '@/features/notifications'
 import { AllSkillsList } from '@/widgets/AllSkillsList'
 import type { User } from '@/shared/types'
 
@@ -63,7 +64,12 @@ export function Header({ className, user }: HeaderProps) {
       <Logo />
 
       <nav className={styles.headerLinks} aria-label="Основная навигация проекта">
-        <Button className={styles.link} label="О проекте" mode="link" onClick={() => {}} />
+        <Button
+          className={styles.link}
+          label="О проекте"
+          mode="link"
+          onClick={() => navigate(ROUTES.ABOUT)}
+        />
         <div ref={skillsRef}>
           <Button
             className={styles.link}
@@ -97,13 +103,7 @@ export function Header({ className, user }: HeaderProps) {
 
           {user && (
             <>
-              <Button
-                label="Уведомления"
-                mode="icon"
-                iconName="bell"
-                isLabelHidden
-                onClick={() => {}}
-              />
+              <NotificationsBell />
 
               <Button
                 label="Избранное"
@@ -117,15 +117,7 @@ export function Header({ className, user }: HeaderProps) {
         </div>
 
         {user ? (
-          <div className={styles.userInfo}>
-            <span className={styles.userName}>{user.name}</span>
-
-            <Avatar
-              src={user.avatarUrl ?? null}
-              alt={`Аватар пользователя ${user.name}`}
-              size="s"
-            />
-          </div>
+          <UserMenu userName={user.name} avatarUrl={user.avatarUrl} />
         ) : (
           <div className={styles.authButtons}>
             <Button label="Войти" mode="secondary" onClick={() => navigate(ROUTES.LOGIN)} />

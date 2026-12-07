@@ -9,17 +9,19 @@ import {
   selectSkills,
   selectSkillsStatus,
 } from '@/entities/skill'
-import { selectUsers, selectUsersStatus, UserCard } from '@/entities/user'
+import { buildUserCards, selectUsers, selectUsersStatus, UserCard } from '@/entities/user'
+import type { UserCardData } from '@/entities/user'
 import { filterUsers, selectFilters, useFilterChips } from '@/features/filters'
+import { selectAuthUser } from '@/features/auth'
+import { favoritesSelector, toggleLike } from '@/features/favorites'
 import { ROUTES } from '@/shared/lib/constants'
 import { Button } from '@/shared/ui/Button'
 import { useInfiniteScroll } from '@/shared/hooks/useInfiniteScroll'
-import { useAppSelector } from '@/store/hooks'
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { CardsSection } from '@/widgets/CardsSection'
 import { FiltersBar } from '@/widgets/FiltersBar'
 
-import { buildCatalogCards, buildCatalogSections } from './model/catalog'
-import type { CatalogCard } from './model/catalog'
+import { buildCatalogSections } from './model/catalog'
 
 import styles from './CatalogPage.module.css'
 
@@ -29,7 +31,7 @@ const LOAD_MORE_COUNT = 6
 
 type CatalogSectionsProps = {
   sections: ReturnType<typeof buildCatalogSections>
-  renderCards: (cards: CatalogCard[]) => ReactNode
+  renderCards: (cards: UserCardData[]) => ReactNode
 }
 
 function CatalogSections({
@@ -116,6 +118,9 @@ function CatalogSections({
 
 export default function CatalogPage() {
   const navigate = useNavigate()
+  const dispatch = useAppDispatch()
+  const authUser = useAppSelector(selectAuthUser)
+  const favoriteIds = useAppSelector((state) => favoritesSelector(state, authUser?.id ?? null))
 
   const users = useAppSelector(selectUsers)
   const skills = useAppSelector(selectSkills)
@@ -144,14 +149,14 @@ export default function CatalogPage() {
   const sections = useMemo(() => {
     if (hasActiveFilters) return null;
 
-    const cards = buildCatalogCards(users, skills, cities, categories)
+    const cards = buildUserCards(users, skills, cities, categories)
 
     return buildCatalogSections(cards)
   }, [users, skills, cities, categories, hasActiveFilters])
 
   const filteredCards = useMemo(() => {
     if (!hasActiveFilters) return [];
-    return buildCatalogCards(filteredUsers, skills, cities, categories);
+    return buildUserCards(filteredUsers, skills, cities, categories);
   }, [filteredUsers, skills, cities, categories, hasActiveFilters]);
 
 
@@ -163,21 +168,28 @@ export default function CatalogPage() {
     return <p role="status">Загрузка каталога...</p>
   }
 
-  const renderCards = (cards: CatalogCard[]) =>
-    cards.map((card) => (
-      <UserCard
+  const renderCards = (cards: UserCardData[]) =>
+    cards.map((card) => {
+      const isLiked = favoriteIds.includes(card.userId)
+      return <UserCard
         key={card.userId}
         avatarUrl={card.avatarUrl}
         name={card.name}
         subtitle={card.subtitle}
         teachTag={card.teachTag}
         learnTags={card.learnTags}
-        likesCount={card.likesCount}
-        isLiked={false}
-        onLikeClick={() => {}}
+        likesCount={card.likesCount + Number(isLiked)}
+        isLiked={isLiked}
+        onLikeClick={() => {
+          if (!authUser) {
+            navigate(ROUTES.LOGIN)
+            return
+          }
+          dispatch(toggleLike({ currentUserId: authUser.id, userId: card.userId }))
+        }}
         onDetailsClick={() => navigate(generatePath(ROUTES.SKILL, { id: card.skillId }))}
       />
-    ))
+    })
 
   return (
     <div className={styles.catalog}>
