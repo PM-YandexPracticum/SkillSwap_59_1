@@ -11,6 +11,9 @@ export {
   selectReadNotifications,
   selectHasUnreadNotifications,
   selectIsExchangeProposed,
+  openNotificationsPanel,
+  closeNotificationsPanel,
+  selectIsNotificationsPanelOpen,
 } from './model/notificationsSlice'
 
 export type {
@@ -26,3 +29,5 @@ export type { NotificationItemProps } from './ui/NotificationItem'
 export { useNotificationClick } from './model/useNotificationClick'
 export { NotificationsWidget } from './ui/NotificationsWidget'
 export type { NotificationsWidgetProps } from './ui/NotificationsWidget'
+
+export { NotificationsBell } from './ui/NotificationsBell'

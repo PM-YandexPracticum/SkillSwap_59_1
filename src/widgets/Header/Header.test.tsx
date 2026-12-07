@@ -11,6 +11,8 @@ import { useAppSelector } from '@/store/hooks'
 import { ROUTES } from '@/shared/lib/constants'
 import { Header } from './Header'
 import avatarPlaceholder from '@/shared/assets/icons/avatar-placeholder.svg'
+import { usersReducer } from '@/entities/user'
+import { notificationsReducer } from '@/features/notifications'
 
 const mockUser = {
   name: 'Олег',
@@ -23,6 +25,8 @@ const createTestStore = () =>
     reducer: {
       auth: authReducer,
       filters: filtersReducer,
+      users: usersReducer,
+      notifications: notificationsReducer,
       categories: () => ({
         items: [
           {
@@ -90,6 +94,12 @@ describe('Проверка работы Header', () => {
   })
 
   it('Показывает имя, аватар, кнопку избранное и уведомления авторизованному пользователю', () => {
+    saveAuthUser({
+      id: 'user_1',
+      name: mockUser.name,
+      email: 'oleg@example.com',
+    })
+
     const store = createTestStore()
     render(
       <Provider store={store}>
