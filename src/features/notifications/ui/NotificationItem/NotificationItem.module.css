@@ -30,11 +30,7 @@
   flex-shrink: 0;
   width: var(--size-lg);
   height: var(--size-lg);
-  background-color: var(--color-text);
-  mask-image: url('./assets/hugeicons_idea-01.svg');
-  mask-repeat: no-repeat;
-  mask-position: center;
-  mask-size: contain;
+  color: var(--color-text);
 }
 
 .message {

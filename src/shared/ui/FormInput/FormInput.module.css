@@ -77,6 +77,10 @@
   cursor: pointer;
 }
 
+.editButton {
+  color: var(--color-text);
+}
+
 .eyeButton:hover,
 .editButton:hover {
   color: var(--color-text);
