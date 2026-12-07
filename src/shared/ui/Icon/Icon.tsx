@@ -10,6 +10,7 @@ export type IconName =
   | 'right'
   | 'logout'
   | 'moon'
+  | 'sun'
   | 'search'
   | 'chevronDown'
   | 'briefcase'
