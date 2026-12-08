@@ -53,6 +53,7 @@
   --color-error: #bf3920;
   --color-success: #22c55e;
   --color-tag-counter: #e8ecf7;
+  --color-text-static: #253017;
 
   /* Spacing */
   --space-xs: 4px;
@@ -106,11 +107,17 @@
 
 /* Тёмная тема — добавить поддержку через data-theme="dark" */
 [data-theme='dark'] {
+  --color-primary: #8eb85c;
+  --color-primary-hover: #a9d178;
+  --color-link: #7cb342;
   --color-bg: #0f172a;
   --color-bg-secondary: #1e293b;
   --color-text: #f1f5f9;
   --color-text-secondary: #94a3b8;
   --color-border: #334155;
+  --color-error: #b91c1c;
+  --color-success: #15803d;
+  --color-tag-counter: #989ca5;
 }
 
 /* ─── Reset ──────────────────────────────────────────────── */
@@ -146,4 +153,11 @@ button {
   border: none;
   background: none;
   font: inherit;
+}
+
+.disable-transitions,
+.disable-transitions *,
+.disable-transitions *::before,
+.disable-transitions *::after {
+  transition: none !important;
 }

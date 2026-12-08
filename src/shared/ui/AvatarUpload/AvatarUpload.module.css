@@ -9,6 +9,7 @@
   right: 0;
   border-radius: 100%;
   padding: 0;
+  color: var(--color-text-static);
 }
 
 .uploadButtonProfile.uploadButtonProfile {
@@ -35,7 +36,7 @@
   margin-top: var(--space-sm);
   width: max-content;
   max-width: 200px;
-  color: #e53935;
+  color: var(--color-error);
   font-size: var(--size-xs);
   text-align: center;
   white-space: normal;

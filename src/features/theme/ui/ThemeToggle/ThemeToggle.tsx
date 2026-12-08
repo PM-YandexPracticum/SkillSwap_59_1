@@ -6,6 +6,14 @@ export function ThemeToggle() {
   const { theme, toggleTheme } = useTheme()
   const isDark = theme === 'dark'
 
+  const handleToggleTheme = () => {
+    document.documentElement.classList.add('disable-transitions')
+    toggleTheme()
+    setTimeout(() => {
+      document.documentElement.classList.remove('disable-transitions')
+    }, 100)
+  }
+
   return (
     <Button
       className={styles.toggle}
@@ -13,7 +21,7 @@ export function ThemeToggle() {
       mode="icon"
       iconName={isDark ? 'sun' : 'moon'}
       isLabelHidden
-      onClick={toggleTheme}
+      onClick={handleToggleTheme}
     />
   )
 }

@@ -6,7 +6,6 @@
   border-radius: var(--radius-lg);
   gap: var(--space-sm);
   cursor: pointer;
-  color: var(--color-text);
   border: 1px solid transparent;
   transition:
     background-color 0.3s ease,
@@ -32,6 +31,7 @@
 
 .button.link {
   background-color: var(--color-bg-secondary);
+  color: var(--color-text);
 }
 
 .button.icon {
@@ -39,11 +39,13 @@
   padding: var(--space-xs);
   border: none;
   aspect-ratio: 1 / 1;
+  color: var(--color-text);
 }
 
 .button.secondary {
   background-color: var(--color-bg-secondary);
   border-color: var(--color-primary);
+  color: var(--color-text);
 }
 
 .button.primary:hover {
