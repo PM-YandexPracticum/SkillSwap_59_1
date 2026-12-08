@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { RegisterStepOne } from '@/features/auth/ui/RegisterStepOne'
 import type { RegisterStepOneValues } from '@/features/auth/ui/RegisterStepOne'
 import { RegisterStepTwo } from '@/features/auth/ui/RegisterStepTwo'
@@ -6,8 +7,12 @@ import type { RegisterStepTwoValues } from '@/features/auth/ui/RegisterStepTwo'
 import { RegisterStepThree } from '@/features/auth/ui/RegisterStepThree'
 import type { RegisterStepThreeValues } from '@/features/auth/ui/RegisterStepThree'
 import { OfferPreviewModal } from '@/features/auth/ui/OfferPreviewModal'
-import { selectCategories } from '@/entities/skill'
-import { useAppSelector } from '@/store/hooks'
+import { addSkill, selectCategories } from '@/entities/skill'
+import { registerUser } from '@/entities/user'
+import type { User } from '@/entities/user'
+import { login } from '@/features/auth'
+import { ROUTES } from '@/shared/lib/constants'
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { StepIndicator } from '@/shared/ui/StepIndicator'
 import { InfoPanel } from '@/shared/ui/InfoPanel'
 import lightBulb from '@/shared/assets/images/light-bulb.svg'
@@ -17,7 +22,17 @@ import styles from './RegisterPage.module.css'
 
 const TOTAL_STEPS = 3
 
+interface RegisterLocationState {
+  from?: string
+}
+
 export default function RegisterPage() {
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const state = location.state as RegisterLocationState | null
+  const from = state?.from ?? ROUTES.HOME
+
   const [currentStep, setCurrentStep] = useState(1)
   const [stepOneData, setStepOneData] =
     useState<RegisterStepOneValues>({
@@ -46,6 +61,15 @@ export default function RegisterPage() {
 
   const [isOfferModalOpen, setIsOfferModalOpen] =
     useState(false)
+
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  const [isUserSaved, setIsUserSaved] = useState(false)
+  const [isSkillSaved, setIsSkillSaved] = useState(false)
+
+  const isSubmittingRef = useRef(false)
+  const registeredUserRef = useRef<User | null>(null)
+  const skillSavedRef = useRef(false)
 
   const categories = useAppSelector(selectCategories)
 
@@ -79,11 +103,74 @@ export default function RegisterPage() {
 
   function handleStepThreeSubmit(values: RegisterStepThreeValues) {
     setStepThreeData(values)
+    setSubmitError(null)
     setIsOfferModalOpen(true)
   }
 
   function closeOfferModal() {
+    if (isSubmittingRef.current || skillSavedRef.current) return
+    setSubmitError(null)
     setIsOfferModalOpen(false)
+  }
+
+  async function handleRegistrationDone() {
+    if (isSubmittingRef.current) return
+
+    isSubmittingRef.current = true
+    setIsSubmitting(true)
+    setSubmitError(null)
+
+    try {
+      const user =
+        registeredUserRef.current ??
+        (await dispatch(
+          registerUser({
+            ...stepOneData,
+            ...stepTwoData,
+          }),
+        ).unwrap())
+
+      registeredUserRef.current = user
+      setIsUserSaved(true)
+
+      if (!skillSavedRef.current) {
+        await dispatch(
+          addSkill({
+            ...stepThreeData,
+            authorId: user.id,
+            type: 'teach',
+            tags: [],
+          }),
+        ).unwrap()
+
+        skillSavedRef.current = true
+        setIsSkillSaved(true)
+      }
+
+      dispatch(
+        login({
+          id: user.id,
+          name: user.name,
+          email: user.email,
+        }),
+      )
+
+      navigate(from, {
+        replace: true,
+        state: { registrationCompleted: true },
+      })
+    } catch {
+      if (skillSavedRef.current) {
+        setSubmitError('Предложение сохранено, но не удалось войти. Попробуйте ещё раз.')
+      } else if (registeredUserRef.current) {
+        setSubmitError('Аккаунт создан, но не удалось сохранить навык. Попробуйте ещё раз.')
+      } else {
+        setSubmitError('Не удалось сохранить пользователя. Попробуйте ещё раз.')
+      }
+    } finally {
+      isSubmittingRef.current = false
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -129,6 +216,7 @@ export default function RegisterPage() {
             defaultValues={stepThreeData}
             onSubmit={handleStepThreeSubmit}
             onBack={handleStepThreeBack}
+            isBackDisabled={isUserSaved}
           />
 
           <InfoPanel
@@ -141,7 +229,10 @@ export default function RegisterPage() {
             isOpen={isOfferModalOpen}
             onClose={closeOfferModal}
             onEdit={closeOfferModal}
-            onDone={() => {}}
+            onDone={handleRegistrationDone}
+            isSubmitting={isSubmitting}
+            error={submitError}
+            isEditDisabled={isSkillSaved}
             title={stepThreeData.title}
             description={stepThreeData.description}
             images={stepThreeData.images}
