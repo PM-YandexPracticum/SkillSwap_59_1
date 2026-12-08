@@ -93,7 +93,7 @@
   align-items: center;
   justify-content: center;
   padding: 0;
-  color: var(--color-text-secondary);
+  color: var(--color-text);
   cursor: pointer;
 }
 

@@ -1,6 +1,6 @@
 .wrapper {
   position: relative;
-  display: inline-grid; 
+  display: inline-grid;
 }
 
 .uploadButton.uploadButton {
@@ -8,7 +8,7 @@
   bottom: 0;
   right: 0;
   border-radius: 100%;
-  padding: 0; 
+  padding: 0;
 }
 
 .uploadButtonProfile.uploadButtonProfile {
@@ -39,4 +39,10 @@
   font-size: var(--size-xs);
   text-align: center;
   white-space: normal;
+}
+
+.registerAvatar {
+  width: 100%;
+  height: 100%;
+  color: var(--color-text);
 }
