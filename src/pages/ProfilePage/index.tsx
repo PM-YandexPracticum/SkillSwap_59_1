@@ -1,6 +1,6 @@
-import { useAppSelector } from '@/store/hooks'
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { selectAuthUser } from '@/features/auth'
-import { selectUserById, selectUsersStatus } from '@/entities/user'
+import { selectUserById, selectUsersStatus, updateUser } from '@/entities/user'
 import { selectCities, selectCitiesStatus } from '@/entities/city'
 import { ProfileForm } from '@/features/profile/ui/ProfileForm'
 import { Link } from 'react-router-dom'
@@ -9,6 +9,7 @@ import { ROUTES } from '@/shared/lib/constants'
 import styles from './ProfilePage.module.css'
 
 export default function ProfilePage() {
+  const dispatch = useAppDispatch()
   const authUser = useAppSelector(selectAuthUser)
   const user = useAppSelector((state) =>
     authUser ? selectUserById(state, authUser.id) : undefined,
@@ -80,7 +81,14 @@ export default function ProfilePage() {
       </nav>
 
       <section className={styles.content} aria-label="Личные данные">
-        <ProfileForm key={user.id} user={user} cities={cities} onSubmit={() => {}} />
+        <ProfileForm
+          key={user.id}
+          user={user}
+          cities={cities}
+          onSubmit={async (values) => {
+            await dispatch(updateUser({ id: user.id, changes: values })).unwrap()
+          }}
+        />
       </section>
     </div>
   )
