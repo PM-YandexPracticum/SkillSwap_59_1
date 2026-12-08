@@ -10,6 +10,7 @@ import { UserMenu } from '@/features/auth/ui/UserMenu'
 import { NotificationsBell } from '@/features/notifications'
 import { AllSkillsList } from '@/widgets/AllSkillsList'
 import type { User } from '@/shared/types'
+import { ThemeToggle } from '@/features/theme'
 
 import { ROUTES } from '@/shared/lib/constants'
 import styles from './Header.module.css'
@@ -93,13 +94,7 @@ export function Header({ className, user }: HeaderProps) {
 
       <div className={styles.headerActions}>
         <div className={styles.headerIcons}>
-          <Button
-            label="Сменить тему"
-            mode="icon"
-            iconName="moon"
-            isLabelHidden
-            onClick={() => {}}
-          />
+          <ThemeToggle />
 
           {user && (
             <>
