@@ -29,10 +29,12 @@
 
 .menuItem:hover {
   background-color: var(--color-primary-hover);
+  color: var(--color-text-static);
 }
 
 .menuItemActive {
   background-color: var(--color-primary-hover);
+  color: var(--color-text-static);
 }
 
 .menuIcon {
