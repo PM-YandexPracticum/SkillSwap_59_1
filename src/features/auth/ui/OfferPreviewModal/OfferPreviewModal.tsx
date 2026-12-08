@@ -15,6 +15,9 @@ type OfferPreviewModalProps = Pick<
   onClose: () => void
   onEdit: () => void
   onDone: () => void
+  isSubmitting?: boolean
+  error?: string | null
+  isEditDisabled?: boolean
 }
 
 export function OfferPreviewModal({
@@ -22,6 +25,9 @@ export function OfferPreviewModal({
   onClose,
   onEdit,
   onDone,
+  isSubmitting = false,
+  error = null,
+  isEditDisabled = false,
   title,
   description,
   images,
@@ -62,16 +68,24 @@ export function OfferPreviewModal({
               iconName="edit"
               iconPosition="right"
               onClick={onEdit}
+              isDisabled={isSubmitting || isEditDisabled}
             />
             <Button
               className={styles.doneButton}
-              label="Готово"
+              label={isSubmitting ? 'Сохранение...' : 'Готово'}
               mode="primary"
               onClick={onDone}
+              isDisabled={isSubmitting}
             />
           </>
         }
       />
+
+      {error && (
+        <p role="alert" className={styles.error}>
+          {error}
+        </p>
+      )}
     </Modal>
   )
 }
