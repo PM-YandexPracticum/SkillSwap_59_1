@@ -67,6 +67,7 @@
 
 .item:hover {
   background-color: var(--color-primary-hover);
+  color: var(--color-text-static);
 }
 
 .item:focus-visible {
@@ -78,9 +79,4 @@
   width: var(--size-sm);
   height: var(--size-sm);
   flex-shrink: 0;
-}
-
-.item:hover {
-  background-color: var(--color-primary-hover);
-  color: var(--color-text-static);
 }
