@@ -20,6 +20,7 @@ export type UserCardProps = {
   learnTags: UserCardTag[]
   likesCount: number
   isLiked: boolean
+  isExchangeProposed?: boolean
   showLikeButton?: boolean
   showDetailsButton?: boolean
   onLikeClick: () => void
@@ -38,6 +39,7 @@ export function UserCard({
   learnTags,
   likesCount,
   isLiked,
+  isExchangeProposed = false,
   showLikeButton = true,
   showDetailsButton = true,
   onLikeClick,
@@ -103,8 +105,11 @@ export function UserCard({
 
       {showDetailsButton && (
         <Button
-          label="Подробнее"
-          mode="primary"
+          label={isExchangeProposed ? 'Обмен предложен' : 'Подробнее'}
+          mode={isExchangeProposed ? 'secondary' : 'primary'}
+          iconName={isExchangeProposed ? 'clock' : undefined}
+          iconPosition="left"
+          isDisabled={isExchangeProposed}
           className={styles.detailsButton}
           onClick={onDetailsClick}
         />
