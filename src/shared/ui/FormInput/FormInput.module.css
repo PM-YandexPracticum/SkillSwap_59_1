@@ -65,16 +65,10 @@
 }
 
 /* кнопка глаз, показ/скрытие */
-.eyeButton,
-.editButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+.inputContainer .eyeButton,
+.inputContainer .editButton {
   padding: 0;
-  margin-left: var(--space-sm);
   color: var(--color-text-secondary);
-  cursor: pointer;
 }
 
 .editButton {

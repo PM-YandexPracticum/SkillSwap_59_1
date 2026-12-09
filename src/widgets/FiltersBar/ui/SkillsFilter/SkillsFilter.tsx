@@ -3,7 +3,6 @@ import cn from 'classnames'
 
 import { Button } from '@/shared/ui/Button'
 import { Checkbox } from '@/shared/ui/Checkbox'
-import { Icon } from '@/shared/ui/Icon'
 import type { Category } from '@/shared/types'
 
 import styles from './SkillsFilter.module.css'
@@ -69,18 +68,16 @@ export function SkillsFilter({ options, value, onChange }: SkillsFilterProps) {
                     indeterminate={partlySelected}
                     onChange={(checked) => handleCategoryChange(category, checked)}
                   />
-                  <button
-                    type="button"
-                    className={styles.toggle}
+
+                  <Button
+                    label={toggleLabel}
+                    isLabelHidden
                     aria-expanded={isExpanded}
-                    aria-label={toggleLabel}
+                    className={cn(styles.chevron, isExpanded && styles.chevronOpen)}
+                    iconName="chevronDown"
+                    mode="icon"
                     onClick={() => toggleExpanded(category.id)}
-                  >
-                    <Icon
-                      name="chevronDown"
-                      className={cn(styles.chevron, isExpanded && styles.chevronOpen)}
-                    />
-                  </button>
+                  />
                 </div>
 
                 {isExpanded && (

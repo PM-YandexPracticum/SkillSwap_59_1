@@ -41,7 +41,7 @@
   color: var(--color-text);
 }
 
-.calendarButton {
+.inputContainer .calendarButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -76,7 +76,6 @@
   margin-top: var(--space-base);
 }
 
-
 .calendarPopup :global(.react-datepicker) {
   width: 100%;
   border: none;
@@ -102,7 +101,6 @@
   color: var(--color-text);
 }
 
-
 .calendarPopup :global(.react-datepicker__current-month) {
   display: none;
 }
@@ -114,7 +112,6 @@
 .calendarPopup :global(.react-datepicker__day-name) {
   color: var(--color-link);
 }
-
 
 .calendarPopup :global(.react-datepicker__header__dropdown--select) {
   display: flex;
@@ -145,7 +142,6 @@
   text-transform: capitalize;
 }
 
-
 .calendarPopup :global(.react-datepicker__month-dropdown-container--select::after),
 .calendarPopup :global(.react-datepicker__year-dropdown-container--select::after) {
   position: absolute;
@@ -174,8 +170,10 @@
   color: var(--color-text);
 }
 
-.calendarPopup :global(.react-datepicker__day--selected:not(.react-datepicker__day--disabled):hover),
-.calendarPopup :global(.react-datepicker__day--keyboard-selected:not(.react-datepicker__day--disabled):hover) {
+.calendarPopup
+  :global(.react-datepicker__day--selected:not(.react-datepicker__day--disabled):hover),
+.calendarPopup
+  :global(.react-datepicker__day--keyboard-selected:not(.react-datepicker__day--disabled):hover) {
   border-radius: 50%;
   background-color: var(--color-primary);
   color: var(--color-text);

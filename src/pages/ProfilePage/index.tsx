@@ -6,6 +6,7 @@ import { ProfileForm } from '@/features/profile/ui/ProfileForm'
 import { Link } from 'react-router-dom'
 import { Icon } from '@/shared/ui/Icon'
 import { ROUTES } from '@/shared/lib/constants'
+import { Button } from '@/shared/ui/Button'
 import styles from './ProfilePage.module.css'
 
 export default function ProfilePage() {
@@ -49,25 +50,34 @@ export default function ProfilePage() {
   return (
     <div className={styles.page}>
       <nav className={styles.menu} aria-label="Меню профиля">
-        <button type="button" className={styles.menuItem}>
-          <Icon name="request" className={styles.menuIcon} />
-          Заявки
-        </button>
+        <Button
+          className={styles.menuItem}
+          label="Заявки"
+          mode="link"
+          iconName="request"
+          onClick={() => {}}
+        />
 
-        <button type="button" className={styles.menuItem}>
-          <Icon name="message-text" className={styles.menuIcon} />
-          Мои обмены
-        </button>
+        <Button
+          className={styles.menuItem}
+          label="Мои обмены"
+          mode="link"
+          iconName="message-text"
+          onClick={() => {}}
+        />
 
         <Link to={ROUTES.FAVORITES} className={styles.menuItem}>
           <Icon name="heart" className={styles.menuIcon} />
           Избранное
         </Link>
 
-        <button type="button" className={styles.menuItem}>
-          <Icon name="lightbulb" className={styles.menuIcon} />
-          Мои навыки
-        </button>
+        <Button
+          className={styles.menuItem}
+          label="Мои навыки"
+          mode="link"
+          iconName="lightbulb"
+          onClick={() => {}}
+        />
 
         <Link
           to={ROUTES.PROFILE}

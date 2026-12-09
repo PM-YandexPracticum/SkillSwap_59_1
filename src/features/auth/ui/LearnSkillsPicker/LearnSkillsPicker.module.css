@@ -11,26 +11,20 @@
   gap: var(--space-sm) var(--space-xs);
 }
 
-.removeButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  margin-left: var(--space-xs);
+.tags .removeButton {
   padding: 0;
-  color: inherit;
-  cursor: pointer;
+  color: var(--color-text-static);
+}
+
+.removeButton svg {
+  width: 16px;
+  height: 16px;
 }
 
 .removeButton:focus-visible {
   outline: 2px solid var(--color-text);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
-}
-
-.removeIcon {
-  width: var(--size-xs);
-  height: var(--size-xs);
 }
 
 .errorText {

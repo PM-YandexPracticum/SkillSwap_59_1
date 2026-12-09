@@ -44,33 +44,6 @@ function getDataUrlSize(dataUrl: string) {
 
 const sumSize = (sizes: number[]) => sizes.reduce((total, size) => total + size, 0)
 
-function GalleryAddIcon() {
-  return (
-    <svg
-      className={styles.selectIcon}
-      viewBox="0 0 20 20"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path
-        d="M7.206 8.84a2.557 2.557 0 1 1 0-5.115 2.557 2.557 0 0 1 0 5.115Zm0-3.72a1.163 1.163 0 1 0 0 2.325 1.163 1.163 0 0 0 0-2.325Z"
-        fill="currentColor"
-      />
-      <path
-        d="M12.788 20H7.208C2.158 20 0 17.842 0 12.792V7.212C0 2.162 2.158.005 7.208.005h3.72a.698.698 0 0 1 0 1.395h-3.72C2.92 1.4 1.395 2.925 1.395 7.212v5.58c0 4.288 1.525 5.813 5.813 5.813h5.58c4.287 0 5.812-1.525 5.812-5.813V8.142a.698.698 0 0 1 1.395 0v4.65C20 17.842 17.838 20 12.788 20Z"
-        fill="currentColor"
-      />
-      <path
-        d="M1.32 17.164a.698.698 0 0 1-.39-1.275l4.585-3.078c1.004-.67 2.39-.595 3.301.177l.307.27c.465.4 1.255.4 1.711 0l3.869-3.32c.986-.846 2.54-.846 3.534 0l1.516 1.302a.698.698 0 1 1-.911 1.06l-1.516-1.302c-.465-.4-1.255-.4-1.711 0l-3.869 3.32c-.986.846-2.54.846-3.534 0l-.307-.27c-.428-.363-1.135-.4-1.609-.075L1.72 17.052a.7.7 0 0 1-.4.112Z"
-        fill="currentColor"
-      />
-      <path d="M13 3.5h6M16 .5v6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-    </svg>
-  )
-}
-
 export function ImageUpload({ value, onChange, className }: ImageUploadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<string | null>(null)
@@ -176,10 +149,13 @@ export function ImageUpload({ value, onChange, className }: ImageUploadProps) {
       >
         <p className={styles.caption}>Перетащите или выберите изображения навыка</p>
 
-        <button type="button" className={styles.selectButton} onClick={handleSelectClick}>
-          <GalleryAddIcon />
-          Выбрать изображения
-        </button>
+        <Button
+          mode="link"
+          className={styles.selectButton}
+          label="Выбрать изображения"
+          iconName="add-image"
+          onClick={handleSelectClick}
+        />
 
         <input
           ref={fileInputRef}
