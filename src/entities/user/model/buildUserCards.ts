@@ -10,7 +10,13 @@ export type UserCardData = Omit<UserCardProps, 'isLiked' | 'onLikeClick' | 'onDe
 }
 
 // только поля, нужные для сборки, чтобы не импортировать другие сущности
-type CardSkill = { id: string; authorId: string; type: string; subcategoryId: string }
+type CardSkill = {
+  id: string
+  title: string
+  authorId: string
+  type: string
+  subcategoryId: string
+}
 type CardCity = { id: string; name: string }
 type CardCategory = {
   color: string
@@ -76,7 +82,10 @@ export function buildUserCards(
       avatarUrl: user.avatarUrl,
       name: user.name,
       subtitle: getUserSubtitle(city, user.birthDate),
-      teachTag,
+      teachTag: {
+        ...teachTag,
+        label: skill.title,
+      },
       learnTags,
       likesCount: user.likesCount,
       createdAt: user.createdAt,

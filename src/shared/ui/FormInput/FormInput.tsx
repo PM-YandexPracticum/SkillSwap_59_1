@@ -1,6 +1,6 @@
 import { forwardRef, useId, useState, type InputHTMLAttributes } from 'react'
 import cn from 'classnames'
-import { Icon } from '@/shared/ui/Icon'
+import { Button } from '@/shared/ui/Button'
 import styles from './FormInput.module.css'
 
 export interface FormInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
@@ -70,29 +70,26 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
             {...rest}
           />
           {editable && !isEditing && !readOnly && (
-            <button
-              type="button"
-              onClick={() => setIsEditing(true)}
-              aria-label={`Редактировать: ${label}`}
+            <Button
               className={styles.editButton}
-              disabled={disabled}
-            >
-              <Icon name="edit" className={styles.editIcon} />
-            </button>
+              iconName="edit"
+              mode="icon"
+              label={`Редактировать: ${label}`}
+              isLabelHidden
+              onClick={() => setIsEditing(true)}
+              isDisabled={disabled}
+            />
           )}
           {/* кнопка-глаз рендерится только для поля с типом password */}
           {isPassword && (
-            <button
-              type="button"
-              onClick={togglePasswordVisibility}
-              aria-label={isPasswordVisible ? 'Скрыть пароль' : 'Показать пароль'}
+            <Button
               className={styles.eyeButton}
-            >
-              <Icon
-                name={isPasswordVisible ? 'eye-off' : 'eye'}
-                className={styles.eyeIcon}
-              />
-            </button>
+              iconName={isPasswordVisible ? 'eye-off' : 'eye'}
+              mode="icon"
+              label={isPasswordVisible ? 'Скрыть пароль' : 'Показать пароль'}
+              isLabelHidden
+              onClick={togglePasswordVisibility}
+            />
           )}
         </div>
 

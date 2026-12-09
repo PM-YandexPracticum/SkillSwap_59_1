@@ -1,6 +1,7 @@
 export {
   loadUsers,
   registerUser,
+  updateUser,
   selectUserById,
   selectUsers,
   selectUsersError,

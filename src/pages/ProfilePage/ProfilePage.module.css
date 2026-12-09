@@ -18,6 +18,7 @@
 .menuItem {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: var(--space-base);
   width: 100%;
   min-height: var(--size-xl);

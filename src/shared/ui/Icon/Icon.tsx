@@ -38,6 +38,7 @@ export type IconName =
   | 'lightbulb'
   | 'lightbulb-large'
   | 'avatar-register'
+  | 'add-image'
 interface IconProps {
   name: IconName
   className?: string
