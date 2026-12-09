@@ -3,7 +3,6 @@ import cn from 'classnames'
 import DatePicker from 'react-datepicker'
 import { format, isValid, parse } from 'date-fns'
 import { ru } from 'date-fns/locale'
-import { Icon } from '@/shared/ui/Icon'
 import { Button } from '@/shared/ui/Button'
 import 'react-datepicker/dist/react-datepicker.css'
 import styles from './DateInput.module.css'
@@ -68,9 +67,7 @@ export function DateInput({
   const wrapperRef = useRef<HTMLDivElement>(null)
 
   const [isOpen, setIsOpen] = useState(false)
-  const [inputValue, setInputValue] = useState(() =>
-    formatDisplayDate(value)
-  )
+  const [inputValue, setInputValue] = useState(() => formatDisplayDate(value))
   const [selectedDate, setSelectedDate] = useState<Date | null>(null)
   const [validationError, setValidationError] = useState('')
 
@@ -111,10 +108,7 @@ export function DateInput({
   const openCalendar = () => {
     if (disabled) return
 
-    setSelectedDate(
-      parseDate(inputValue, 'dd.MM.yyyy') ??
-        parseDate(value, 'yyyy-MM-dd')
-    )
+    setSelectedDate(parseDate(inputValue, 'dd.MM.yyyy') ?? parseDate(value, 'yyyy-MM-dd'))
     setValidationError('')
     setIsOpen(true)
   }
@@ -142,9 +136,7 @@ export function DateInput({
     const date = parseDate(inputValue, 'dd.MM.yyyy')
 
     if (!date || date > new Date()) {
-      setValidationError(
-        'Введите корректную дату не позднее сегодняшней'
-      )
+      setValidationError('Введите корректную дату не позднее сегодняшней')
       return
     }
 
@@ -153,23 +145,17 @@ export function DateInput({
     setIsOpen(false)
   }
 
-  const errorMessage =
-    validationError || (typeof error === 'string' ? error : '')
+  const errorMessage = validationError || (typeof error === 'string' ? error : '')
 
   return (
-    <div
-      ref={wrapperRef}
-      className={cn(styles.wrapper, className)}
-    >
+    <div ref={wrapperRef} className={cn(styles.wrapper, className)}>
       <label htmlFor={inputId} className={styles.label}>
         {label}
       </label>
 
       <div
         className={cn(styles.inputContainer, {
-          [styles.inputContainerError]: Boolean(
-            error || validationError
-          ),
+          [styles.inputContainerError]: Boolean(error || validationError),
         })}
       >
         <input
@@ -187,21 +173,11 @@ export function DateInput({
           onChange={(event) => {
             const rawValue = event.target.value
 
-            const removingLastDot =
-              inputValue.endsWith('.') &&
-              rawValue === inputValue.slice(0, -1)
+            const removingLastDot = inputValue.endsWith('.') && rawValue === inputValue.slice(0, -1)
 
-            const digits = rawValue
-              .replace(/\D/g, '')
-              .slice(0, 8)
+            const digits = rawValue.replace(/\D/g, '').slice(0, 8)
 
-            setInputValue(
-              formatDateInput(
-                removingLastDot
-                  ? digits.slice(0, -1)
-                  : digits
-              )
-            )
+            setInputValue(formatDateInput(removingLastDot ? digits.slice(0, -1) : digits))
 
             setValidationError('')
           }}
@@ -212,19 +188,15 @@ export function DateInput({
             }
           }}
         />
-
-        <button
-          type="button"
+        <Button
+          label="Открыть календарь"
+          isLabelHidden
+          mode="icon"
           className={styles.calendarButton}
           onClick={openCalendar}
-          disabled={disabled}
-          aria-label="Открыть календарь"
-        >
-          <Icon
-            name="calendar"
-            className={styles.calendarIcon}
-          />
-        </button>
+          iconName="calendar"
+          isDisabled={disabled}
+        />
       </div>
 
       {errorMessage && (
@@ -248,15 +220,8 @@ export function DateInput({
           />
 
           <div className={styles.actions}>
-            <Button
-              label="Отменить"
-              mode="secondary"
-              onClick={handleCancel}
-            />
-            <Button
-              label="Выбрать"
-              onClick={handleConfirm}
-            />
+            <Button label="Отменить" mode="secondary" onClick={handleCancel} />
+            <Button label="Выбрать" onClick={handleConfirm} />
           </div>
         </div>
       )}

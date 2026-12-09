@@ -1,7 +1,7 @@
 import { Children, isValidElement, useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Icon } from '@/shared/ui/Icon'
 import styles from './CardSlider.module.scss'
+import { Button } from '@/shared/ui/Button'
 
 type CardSliderProps = {
   children: ReactNode
@@ -40,25 +40,46 @@ export function CardSlider({ children }: CardSliderProps) {
     const firstCard = track?.firstElementChild
     if (!track || !firstCard) return
     const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0
-    track.scrollBy({ left: direction * (firstCard.getBoundingClientRect().width + gap), behavior: 'smooth' })
+    track.scrollBy({
+      left: direction * (firstCard.getBoundingClientRect().width + gap),
+      behavior: 'smooth',
+    })
   }
 
   return (
     <div className={styles.slider}>
-      <div ref={trackRef} className={styles.track} role="region" aria-label="Лента карточек" onScroll={updateArrows}>
+      <div
+        ref={trackRef}
+        className={styles.track}
+        role="region"
+        aria-label="Лента карточек"
+        onScroll={updateArrows}
+      >
         {Children.toArray(children).map((child, index) => (
-          <div className={styles.card} key={isValidElement(child) ? child.key : index}>{child}</div>
+          <div className={styles.card} key={isValidElement(child) ? child.key : index}>
+            {child}
+          </div>
         ))}
       </div>
       {canGoBack && (
-        <button type="button" className={`${styles.arrow} ${styles.previous}`} aria-label="Предыдущие карточки" onClick={() => scroll(-1)}>
-          <Icon name="right" className={styles.arrowIcon} />
-        </button>
+        <Button
+          className={`${styles.arrow} ${styles.previous}`}
+          iconName="right"
+          mode="icon"
+          label="Предыдущие карточки"
+          isLabelHidden
+          onClick={() => scroll(-1)}
+        />
       )}
       {canGoForward && (
-        <button type="button" className={`${styles.arrow} ${styles.next}`} aria-label="Следующие карточки" onClick={() => scroll(1)}>
-          <Icon name="right" className={styles.arrowIcon} />
-        </button>
+        <Button
+          className={`${styles.arrow} ${styles.next}`}
+          iconName="right"
+          mode="icon"
+          label="Следующие карточки"
+          isLabelHidden
+          onClick={() => scroll(1)}
+        />
       )}
     </div>
   )

@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 
 import { useAppSelector } from '@/store/hooks'
@@ -6,7 +5,7 @@ import { selectCategories } from '@/entities/skill'
 
 import { Select } from '@/shared/ui/Select'
 import { Tag } from '@/shared/ui/Tag'
-import { Icon } from '@/shared/ui/Icon'
+import { Button } from '@/shared/ui/Button'
 
 import styles from './LearnSkillsPicker.module.css'
 
@@ -16,18 +15,12 @@ export interface LearnSkillsPickerProps {
   error?: string
 }
 
-export function LearnSkillsPicker({
-  value,
-  onChange,
-  error,
-}: LearnSkillsPickerProps) {
+export function LearnSkillsPicker({ value, onChange, error }: LearnSkillsPickerProps) {
   const categories = useAppSelector(selectCategories)
 
   const [selectedCategoryId, setSelectedCategoryId] = useState('')
 
-  const selectedCategory = categories.find(
-    (category) => category.id === selectedCategoryId
-  )
+  const selectedCategory = categories.find((category) => category.id === selectedCategoryId)
 
   const categoryOptions = categories.map((category) => ({
     value: category.id,
@@ -45,14 +38,12 @@ export function LearnSkillsPicker({
     category.subcategories.map((subcategory) => ({
       ...subcategory,
       color: category.color,
-    }))
+    })),
   )
 
   const handleSubcategoryChange = (subcategoryId: string) => {
     if (
-      !selectedCategory?.subcategories.some(
-        (subcategory) => subcategory.id === subcategoryId
-      ) ||
+      !selectedCategory?.subcategories.some((subcategory) => subcategory.id === subcategoryId) ||
       value.includes(subcategoryId)
     ) {
       return
@@ -87,9 +78,7 @@ export function LearnSkillsPicker({
       {value.length > 0 && (
         <div className={styles.tags}>
           {value.map((subcategoryId) => {
-            const subcategory = allSubcategories.find(
-              (item) => item.id === subcategoryId
-            )
+            const subcategory = allSubcategories.find((item) => item.id === subcategoryId)
 
             if (!subcategory) return null
 
@@ -100,17 +89,14 @@ export function LearnSkillsPicker({
                 variant="skill"
                 color={subcategory.color}
               >
-                <button
-                  type="button"
+                <Button
                   className={styles.removeButton}
-                  aria-label={`Удалить ${subcategory.name}`}
+                  label={`Удалить ${subcategory.name}`}
+                  isLabelHidden
                   onClick={() => handleRemove(subcategory.id)}
-                >
-                  <Icon
-                    name="close"
-                    className={styles.removeIcon}
-                  />
-                </button>
+                  iconName="close"
+                  mode="icon"
+                />
               </Tag>
             )
           })}

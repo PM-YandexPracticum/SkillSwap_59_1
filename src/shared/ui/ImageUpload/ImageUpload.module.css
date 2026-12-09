@@ -46,29 +46,19 @@
 }
 
 /* кнопка-ссылка с иконкой, как в макете */
-.selectButton {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-sm);
+.zone .selectButton {
   padding: 0;
-  font-family: var(--font-sans);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-regular);
-  line-height: 1.5;
-  letter-spacing: 0.02em;
   color: var(--color-link);
-  border-radius: var(--radius-sm);
+}
+
+.selectButton svg {
+  width: var(--space-20);
+  height: var(--space-20);
 }
 
 .selectButton:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
-}
-
-.selectIcon {
-  flex-shrink: 0;
-  width: var(--space-20);
-  height: var(--space-20);
 }
 
 .error {
