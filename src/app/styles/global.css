@@ -114,7 +114,7 @@
   --color-bg-secondary: #1e293b;
   --color-text: #f1f5f9;
   --color-text-secondary: #94a3b8;
-  --color-border: #334155;
+  --color-border: #7d9dcd;
   --color-error: #b91c1c;
   --color-success: #15803d;
   --color-tag-counter: #989ca5;
@@ -160,4 +160,14 @@ button {
 .disable-transitions *::before,
 .disable-transitions *::after {
   transition: none !important;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px var(--color-bg-secondary) inset;
+  -webkit-text-fill-color: var(--color-text);
+  caret-color: var(--color-text);
+  transition: background-color 9999s ease-in-out 0s;
 }

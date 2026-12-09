@@ -136,6 +136,7 @@
   font-size: var(--font-size-base);
   color: var(--color-text);
   cursor: pointer;
+  background-color: var(--color-bg-secondary);
 }
 
 .calendarPopup :global(.react-datepicker__month-select) {
@@ -162,6 +163,7 @@
   height: 32px;
   line-height: 32px;
   margin: 0;
+  color: var(--color-text);
 }
 
 .calendarPopup :global(.react-datepicker__day:not(.react-datepicker__day--disabled):hover) {
@@ -184,4 +186,8 @@
   font-size: var(--font-size-sm);
   line-height: 1.4;
   color: var(--color-error);
+}
+
+.calendarPopup :global(.react-datepicker__day--disabled) {
+  color: var(--color-border);
 }

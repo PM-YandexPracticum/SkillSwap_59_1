@@ -26,7 +26,7 @@
   flex-shrink: 0;
   width: var(--size-sm);
   height: var(--size-sm);
-  color: var(--color-text);
+  color: var(--color-text-static);
 }
 
 .message {
@@ -37,7 +37,7 @@
   font-weight: var(--font-weight-medium);
   line-height: 1.2;
   letter-spacing: -0.011em;
-  color: var(--color-text);
+  color: var(--color-text-static);
   overflow-wrap: anywhere;
 }
 
@@ -58,4 +58,6 @@
   position: absolute;
   top: 0;
   right: 0;
+  color: var(--color-text-static);
 }
+
