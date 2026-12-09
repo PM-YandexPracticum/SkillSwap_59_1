@@ -166,6 +166,7 @@ input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
 input:-webkit-autofill:active {
+  /* stylelint-disable-next-line property-no-vendor-prefix */
   -webkit-box-shadow: 0 0 0 1000px var(--color-bg-secondary) inset;
   -webkit-text-fill-color: var(--color-text);
   caret-color: var(--color-text);
