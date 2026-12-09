@@ -110,4 +110,40 @@ describe('ProfileForm', () => {
       avatarUrl: mockUser.avatarUrl,
     })
   })
+
+  it('показывает ошибки обязательных полей и не сохраняет', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    render(<ProfileForm user={{ ...mockUser, email: '', name: '', birthDate: '', cityId: '' }} cities={cities} onSubmit={onSubmit} />)
+    await user.click(screen.getByRole('button', { name: 'Сохранить' }))
+    expect(await screen.findByText('Введите email')).toBeInTheDocument()
+    expect(screen.getByText('Введите имя')).toBeInTheDocument()
+    expect(screen.getByText('Укажите дату рождения')).toBeInTheDocument()
+    expect(screen.getByText('Выберите город')).toBeInTheDocument()
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('показывает ошибку занятой почты и сохраняет введённые значения', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn().mockRejectedValue('Email уже используется')
+    render(<ProfileForm user={mockUser} cities={cities} onSubmit={onSubmit} />)
+    await user.click(screen.getByRole('button', { name: 'Редактировать: Почта' }))
+    await user.clear(screen.getByLabelText('Почта'))
+    await user.type(screen.getByLabelText('Почта'), 'busy@example.com')
+    await user.click(screen.getByRole('button', { name: 'Сохранить' }))
+    expect(await screen.findByText('Email уже используется')).toBeInTheDocument()
+    expect(screen.getByLabelText('Почта')).toHaveValue('busy@example.com')
+  })
+
+  it('сообщает об ошибке записи, не очищая форму', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn().mockRejectedValue('Не удалось сохранить изменения')
+    render(<ProfileForm user={mockUser} cities={cities} onSubmit={onSubmit} />)
+    await user.click(screen.getByRole('button', { name: 'Редактировать: Имя' }))
+    await user.clear(screen.getByLabelText('Имя'))
+    await user.type(screen.getByLabelText('Имя'), 'Анна')
+    await user.click(screen.getByRole('button', { name: 'Сохранить' }))
+    expect(await screen.findByText('Не удалось сохранить изменения. Попробуйте ещё раз')).toBeInTheDocument()
+    expect(screen.getByLabelText('Имя')).toHaveValue('Анна')
+  })
 })

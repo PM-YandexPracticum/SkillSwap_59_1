@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import * as yup from 'yup'
 import type { City, User } from '@/shared/types'
 import { FormInput } from '@/shared/ui/FormInput'
 import { DateInput } from '@/shared/ui/DateInput'
@@ -21,8 +22,15 @@ export interface ProfileFormValues {
 export interface ProfileFormProps {
   user: User
   cities: City[]
-  onSubmit: (values: ProfileFormValues) => void
+  onSubmit: (values: ProfileFormValues) => void | Promise<void>
 }
+
+const schema = yup.object({
+  email: yup.string().trim().required('Введите email').email('Введите корректный email'),
+  name: yup.string().trim().required('Введите имя'),
+  birthDate: yup.string().required('Укажите дату рождения'),
+  cityId: yup.string().required('Выберите город'),
+})
 
 const genderOptions = [
   { value: 'мужской', label: 'Мужской' },
@@ -31,6 +39,9 @@ const genderOptions = [
 ]
 
 export function ProfileForm({ user, cities, onSubmit }: ProfileFormProps) {
+  const [errors, setErrors] = useState<Partial<Record<keyof ProfileFormValues, string>>>({})
+  const [saveError, setSaveError] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
   const [values, setValues] = useState<ProfileFormValues>({
     email: user.email,
     name: user.name,
@@ -50,25 +61,50 @@ export function ProfileForm({ user, cities, onSubmit }: ProfileFormProps) {
     field: K,
     value: ProfileFormValues[K],
   ) => {
+    setErrors((prev) => ({ ...prev, [field]: undefined }))
+    setSaveError('')
     setValues((prev) => ({
       ...prev,
       [field]: value,
     }))
   }
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    onSubmit(values)
+    if (isSaving) return
+    setErrors({})
+    setSaveError('')
+    try {
+      const validated = await schema.validate(values, { abortEarly: false })
+      setIsSaving(true)
+      await onSubmit({ ...values, email: validated.email, name: validated.name })
+    } catch (error) {
+      if (error instanceof yup.ValidationError) {
+        const nextErrors: Partial<Record<keyof ProfileFormValues, string>> = {}
+        error.inner.forEach((item) => {
+          const field = item.path as keyof ProfileFormValues | undefined
+          if (field && !nextErrors[field]) nextErrors[field] = item.message
+        })
+        setErrors(nextErrors)
+      } else if (error === 'Email уже используется') {
+        setErrors({ email: error })
+      } else {
+        setSaveError('Не удалось сохранить изменения. Попробуйте ещё раз')
+      }
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
+    <form className={styles.form} noValidate onSubmit={handleSubmit}>
       <div className={styles.fields}>
         <div className={styles.emailGroup}>
           <FormInput
             label="Почта"
             type="email"
             value={values.email}
+            error={errors.email}
             onChange={(event) => handleChange('email', event.target.value)}
             editable
           />
@@ -84,6 +120,7 @@ export function ProfileForm({ user, cities, onSubmit }: ProfileFormProps) {
         <FormInput
           label="Имя"
           value={values.name}
+          error={errors.name}
           onChange={(event) => handleChange('name', event.target.value)}
           editable
         />
@@ -92,6 +129,7 @@ export function ProfileForm({ user, cities, onSubmit }: ProfileFormProps) {
           <DateInput
             label="Дата рождения"
             value={values.birthDate}
+            error={errors.birthDate}
             onChange={(value) => handleChange('birthDate', value)}
           />
 
@@ -107,6 +145,7 @@ export function ProfileForm({ user, cities, onSubmit }: ProfileFormProps) {
           label="Город"
           options={cityOptions}
           value={values.cityId}
+          error={errors.cityId}
           onChange={(value) => handleChange('cityId', value)}
           searchable
         />
@@ -118,6 +157,7 @@ export function ProfileForm({ user, cities, onSubmit }: ProfileFormProps) {
           editable
         />
 
+        {saveError && <p role="alert" className={styles.saveError}>{saveError}</p>}
         <Button label="Сохранить" type="submit" className={styles.saveButton} onClick={() => {}} />
       </div>
 

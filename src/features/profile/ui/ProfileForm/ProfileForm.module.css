@@ -39,6 +39,10 @@
   margin-top: var(--space-md);
 }
 
+.saveError {
+  color: var(--color-error);
+}
+
 .avatar {
   flex-shrink: 0;
 }
