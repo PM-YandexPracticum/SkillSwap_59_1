@@ -123,7 +123,7 @@ export default function SkillPage() {
 
     const result = await dispatch(
       proposeExchange({
-        fromUserId: currentUser.id, 
+        fromUserId: currentUser.id,
         skillId: skill.id,
         skillTitle: skill.title,
         recipientId: skill.authorId
@@ -146,7 +146,7 @@ export default function SkillPage() {
             name={author.name}
             subtitle={`${city.name}, ${calcAge(author.birthDate)}`}
             description={author.about}
-            teachTag={teachTag}
+            teachTag={{ ...teachTag, label: skill.title }}
             learnTags={learnTags}
             likesCount={author.likesCount}
             isLiked={false}
@@ -214,7 +214,7 @@ export default function SkillPage() {
               </>
             }
           />
-          <InfoModal 
+          <InfoModal
             isOpen={isInfoOpen}
             onClose={() => {setIsInfoOpen(false)}}
             icon = {<Icon name="bell-large" />}
@@ -247,7 +247,7 @@ export default function SkillPage() {
                       avatarUrl={relatedAuthor.avatarUrl}
                       name={relatedAuthor.name}
                       subtitle={`${relatedCity.name}, ${calcAge(relatedAuthor.birthDate)}`}
-                      teachTag={relatedTeachTag}
+                      teachTag={{ ...relatedTeachTag, label: relatedSkill.title }}
                       learnTags={tags.filter((tag) => relatedAuthor.wantsToLearn.includes(tag.id))}
                       likesCount={relatedAuthor.likesCount}
                       isLiked={isFavorite(currentUser?.id ?? null, relatedAuthor?.id ?? '')}
