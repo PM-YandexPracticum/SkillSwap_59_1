@@ -10,6 +10,7 @@ import { categoriesReducer, skillsReducer } from '@/entities/skill'
 import { usersReducer } from '@/entities/user'
 import { authReducer } from '@/features/auth'
 import { favoritesReducer } from '@/features/favorites'
+import { notificationsReducer, proposeExchange } from '@/features/notifications'
 import { filtersReducer, setCityIds, setSearchQuery } from '@/features/filters'
 import { LOCAL_STORAGE_KEYS, ROUTES } from '@/shared/lib/constants'
 import type { Skill, User } from '@/shared/types'
@@ -85,6 +86,7 @@ function createTestStore(currentUserId: string, favoritesIds: Record<string, str
       auth: authReducer,
       favorites: favoritesReducer,
       filters: filtersReducer,
+      notifications: notificationsReducer,
     },
     preloadedState: {
       users: { items: users, ...loaded },
@@ -360,5 +362,30 @@ describe('FavoritesPage', () => {
     expect(screen.getByText('Борис')).toBeInTheDocument()
     expect(screen.getByText('Вера')).toBeInTheDocument()
     expect(store.getState().filters.cityIds).toEqual([])
+  })
+
+  it('показывает кнопку Обмен предложен только для навыка с заявкой', async () => {
+    const store = createTestStore('user_1', {
+      user_1: ['user_2', 'user_3'],
+    })
+
+    await store.dispatch(
+      proposeExchange({
+        fromUserId: 'user_1',
+        recipientId: 'user_2',
+        skillId: 'skill_user_2',
+        skillTitle: 'Йога',
+      }),
+    )
+
+    renderPage(store)
+
+    expect(
+      screen.getByRole('button', { name: 'Обмен предложен' }),
+    ).toBeDisabled()
+
+    expect(
+      screen.getByRole('button', { name: 'Подробнее' }),
+    ).toBeEnabled()
   })
 })

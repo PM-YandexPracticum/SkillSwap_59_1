@@ -13,6 +13,7 @@ import { buildUserCards, selectUsers, selectUsersStatus, UserCard } from '@/enti
 import type { UserCardData } from '@/entities/user'
 import { filterUsers, selectFilters, useFilterChips } from '@/features/filters'
 import { selectAuthUser } from '@/features/auth'
+import { selectRequests } from '@/features/notifications'
 import { favoritesSelector, toggleLike } from '@/features/favorites'
 import { ROUTES } from '@/shared/lib/constants'
 import { Button } from '@/shared/ui/Button'
@@ -120,7 +121,19 @@ export default function CatalogPage() {
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
   const authUser = useAppSelector(selectAuthUser)
-  const favoriteIds = useAppSelector((state) => favoritesSelector(state, authUser?.id ?? null))
+
+  const exchangeRequests = useAppSelector((state) =>
+    selectRequests(state, authUser?.id ?? ''),
+  )
+
+  const proposedSkillIds = useMemo(
+    () => new Set(exchangeRequests.map((request) => request.skillId)),
+    [exchangeRequests],
+  )
+
+  const favoriteIds = useAppSelector((state) =>
+    favoritesSelector(state, authUser?.id ?? null),
+  )
 
   const users = useAppSelector(selectUsers)
   const skills = useAppSelector(selectSkills)
@@ -138,27 +151,50 @@ export default function CatalogPage() {
   const hasError = statuses.some((status) => status === 'failed')
   const isReady = statuses.every((status) => status === 'succeeded')
 
-  const { chips, onRemove } = useFilterChips();
-  const hasActiveFilters = chips.length > 0 || filters.searchQuery.trim() !== '';
+  const { chips, onRemove } = useFilterChips()
+  const hasActiveFilters =
+    chips.length > 0 || filters.searchQuery.trim() !== ''
 
   const filteredUsers = useMemo(
-    () => (hasActiveFilters ? filterUsers(users, skills, categories, filters) : users),
+    () =>
+      hasActiveFilters
+        ? filterUsers(users, skills, categories, filters)
+        : users,
     [users, skills, filters, hasActiveFilters, categories],
-  );
+  )
 
   const sections = useMemo(() => {
-    if (hasActiveFilters) return null;
+    if (hasActiveFilters) return null
 
-    const cards = buildUserCards(users, skills, cities, categories)
+    const cards = buildUserCards(
+      users,
+      skills,
+      cities,
+      categories,
+      proposedSkillIds,
+    )
 
     return buildCatalogSections(cards)
-  }, [users, skills, cities, categories, hasActiveFilters])
+  }, [users, skills, cities, categories, hasActiveFilters, proposedSkillIds])
 
   const filteredCards = useMemo(() => {
-    if (!hasActiveFilters) return [];
-    return buildUserCards(filteredUsers, skills, cities, categories);
-  }, [filteredUsers, skills, cities, categories, hasActiveFilters]);
+    if (!hasActiveFilters) return []
 
+    return buildUserCards(
+      filteredUsers,
+      skills,
+      cities,
+      categories,
+      proposedSkillIds,
+    )
+  }, [
+    filteredUsers,
+    skills,
+    cities,
+    categories,
+    hasActiveFilters,
+    proposedSkillIds,
+  ])
 
   if (hasError) {
     return <p role="alert">Не удалось загрузить каталог</p>
@@ -171,24 +207,36 @@ export default function CatalogPage() {
   const renderCards = (cards: UserCardData[]) =>
     cards.map((card) => {
       const isLiked = favoriteIds.includes(card.userId)
-      return <UserCard
-        key={card.userId}
-        avatarUrl={card.avatarUrl}
-        name={card.name}
-        subtitle={card.subtitle}
-        teachTag={card.teachTag}
-        learnTags={card.learnTags}
-        likesCount={card.likesCount + Number(isLiked)}
-        isLiked={isLiked}
-        onLikeClick={() => {
-          if (!authUser) {
-            navigate(ROUTES.LOGIN)
-            return
+
+      return (
+        <UserCard
+          key={card.userId}
+          avatarUrl={card.avatarUrl}
+          name={card.name}
+          subtitle={card.subtitle}
+          teachTag={card.teachTag}
+          learnTags={card.learnTags}
+          likesCount={card.likesCount + Number(isLiked)}
+          isLiked={isLiked}
+          isExchangeProposed={card.isExchangeProposed}
+          onLikeClick={() => {
+            if (!authUser) {
+              navigate(ROUTES.LOGIN)
+              return
+            }
+
+            dispatch(
+              toggleLike({
+                currentUserId: authUser.id,
+                userId: card.userId,
+              }),
+            )
+          }}
+          onDetailsClick={() =>
+            navigate(generatePath(ROUTES.SKILL, { id: card.skillId }))
           }
-          dispatch(toggleLike({ currentUserId: authUser.id, userId: card.userId }))
-        }}
-        onDetailsClick={() => navigate(generatePath(ROUTES.SKILL, { id: card.skillId }))}
-      />
+        />
+      )
     })
 
   return (
@@ -214,7 +262,9 @@ export default function CatalogPage() {
           {filteredCards.length === 0 ? (
             <p className={styles.empty}>Ничего не найдено</p>
           ) : (
-            <CardsSection title={`Подходящие предложения: ${filteredCards.length}`}>
+            <CardsSection
+              title={`Подходящие предложения: ${filteredCards.length}`}
+            >
               {renderCards(filteredCards)}
             </CardsSection>
           )}

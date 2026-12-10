@@ -117,11 +117,27 @@ describe('buildUserCards', () => {
           ],
           likesCount: 25,
           createdAt: '2026-01-01',
+          isExchangeProposed: false,
         },
       ])
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('передаёт состояние предложенного обмена для нужного навыка', () => {
+    const proposedSkillIds = new Set(['skill_1'])
+
+    const result = buildUserCards(
+      users,
+      skills,
+      cities,
+      categories,
+      proposedSkillIds,
+    )
+
+    expect(result).toHaveLength(1)
+    expect(result[0].isExchangeProposed).toBe(true)
   })
 
   it('пропускает пользователя без навыка обучения', () => {

@@ -12,6 +12,7 @@ import { buildUserCards, selectUsers, selectUsersStatus, UserCard } from '@/enti
 import { selectAuthUser } from '@/features/auth'
 import { favoritesSelector, toggleLike } from '@/features/favorites'
 import { filterUsers, selectFilters, useFilterChips } from '@/features/filters'
+import { selectRequests } from '@/features/notifications'
 import { ROUTES } from '@/shared/lib/constants'
 import { Button } from '@/shared/ui/Button'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
@@ -27,7 +28,18 @@ export default function FavoritesPage() {
   const authUser = useAppSelector(selectAuthUser)
   const currentUserId = authUser?.id ?? null
 
-  const favoriteIds = useAppSelector((state) => favoritesSelector(state, currentUserId))
+  const favoriteIds = useAppSelector((state) =>
+    favoritesSelector(state, currentUserId),
+  )
+
+  const exchangeRequests = useAppSelector((state) =>
+    selectRequests(state, currentUserId ?? ''),
+  )
+
+  const proposedSkillIds = useMemo(
+    () => new Set(exchangeRequests.map((request) => request.skillId)),
+    [exchangeRequests],
+  )
 
   const users = useAppSelector(selectUsers)
   const skills = useAppSelector(selectSkills)
@@ -65,8 +77,15 @@ export default function FavoritesPage() {
   )
 
   const cards = useMemo(
-    () => buildUserCards(filteredUsers, skills, cities, categories),
-    [filteredUsers, skills, cities, categories],
+    () =>
+      buildUserCards(
+        filteredUsers,
+        skills,
+        cities,
+        categories,
+        proposedSkillIds,
+      ),
+    [filteredUsers, skills, cities, categories, proposedSkillIds],
   )
 
   if (hasError) {
@@ -116,7 +135,6 @@ export default function FavoritesPage() {
               onClick={() => navigate(ROUTES.HOME)}
             />
           </section>
-
         ) : cards.length === 0 ? (
           <section className={styles.empty}>
             <h1 className={styles.title}>Избранное</h1>
@@ -132,11 +150,13 @@ export default function FavoritesPage() {
                 subtitle={card.subtitle}
                 teachTag={card.teachTag}
                 learnTags={card.learnTags}
-                // человек в избранном, значит свой лайк уже учтён
                 likesCount={card.likesCount + 1}
                 isLiked
+                isExchangeProposed={card.isExchangeProposed}
                 onLikeClick={() => handleLikeClick(card.userId)}
-                onDetailsClick={() => navigate(generatePath(ROUTES.SKILL, { id: card.skillId }))}
+                onDetailsClick={() =>
+                  navigate(generatePath(ROUTES.SKILL, { id: card.skillId }))
+                }
               />
             ))}
           </CardsSection>

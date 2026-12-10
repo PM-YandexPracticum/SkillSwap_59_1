@@ -22,6 +22,7 @@ import type { Skill } from '@/entities/skill'
 import { usersReducer, loadUsers } from '@/entities/user'
 import { authReducer, login, logout } from '@/features/auth'
 import { favoritesReducer } from '@/features/favorites'
+import { notificationsReducer, proposeExchange } from '@/features/notifications'
 import { LOCAL_STORAGE_KEYS } from '@/shared/lib/constants'
 import type { User } from '@/entities/user'
 import {
@@ -66,6 +67,7 @@ function setup() {
       filters: filtersReducer,
       auth: authReducer,
       favorites: favoritesReducer,
+      notifications: notificationsReducer,
     },
     preloadedState: {
       favorites: {
@@ -281,6 +283,56 @@ describe('Избранное в каталоге', () => {
     expect(like).toHaveAttribute('aria-pressed', 'true')
     expect(like.parentElement).toHaveTextContent('1')
   })
+
+  it('показывает статус предложенного обмена в каталоге и поиске', async () => {
+    const { store } = setup()
+
+    act(() => {
+      store.dispatch(login(firstUser))
+    })
+
+    await act(async () => {
+      await store.dispatch(
+        proposeExchange({
+          fromUserId: 'viewer_1',
+          recipientId: 'user_13',
+          skillId: 'skill_13',
+          skillTitle: 'Фотография',
+        }),
+      )
+    })
+
+    const popularCard = cardIn(
+      getSection('Популярное'),
+      'Пользователь 13',
+    )
+
+    expect(
+      popularCard.getByRole('button', { name: 'Обмен предложен' }),
+    ).toBeDisabled()
+
+    const otherCard = cardIn(
+      getSection('Популярное'),
+      'Пользователь 12',
+    )
+
+    expect(
+      otherCard.getByRole('button', { name: 'Подробнее' }),
+    ).toBeEnabled()
+
+    act(() => {
+      store.dispatch(setSearchQuery('Фотография'))
+    })
+
+    const filteredCard = cardIn(
+      getSection('Подходящие предложения: 14'),
+      'Пользователь 13',
+    )
+
+    expect(
+      filteredCard.getByRole('button', { name: 'Обмен предложен' }),
+    ).toBeDisabled()
+  })
 })
 
 describe('Проверка работы догрузки карточек каталога', () => {
@@ -299,6 +351,7 @@ describe('Проверка работы догрузки карточек кат
       getSection('Рекомендуем').getAllByRole('article'),
     ).toHaveLength(6)
   })
+
   it('Догружает рекомендуемые карточки через 1 секунду и останавливается в конце', () => {
     vi.useFakeTimers()
     setup()
@@ -327,6 +380,7 @@ describe('Проверка работы догрузки карточек кат
     expect(recommended.getAllByRole('article')).toHaveLength(14)
     expect(disconnectMock).toHaveBeenCalled()
   })
+
   it.each(['Популярное', 'Новое'])(
     'Догружает карточки по кнопке в секции "%s" и скрывает кнопку в конце',
     (title) => {

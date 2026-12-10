@@ -34,6 +34,7 @@ export function buildUserCards(
   skills: CardSkill[],
   cities: CardCity[],
   categories: CardCategory[],
+  proposedSkillIds: ReadonlySet<string> = new Set(),
 ): UserCardData[] {
   const cards: UserCardData[] = []
   const citiesById = new Map(cities.map((city) => [city.id, city.name]))
@@ -89,6 +90,7 @@ export function buildUserCards(
       learnTags,
       likesCount: user.likesCount,
       createdAt: user.createdAt,
+      isExchangeProposed: proposedSkillIds.has(skill.id),
     })
   }
 
