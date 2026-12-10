@@ -10,15 +10,9 @@ export function AuthLayout() {
   const navigate = useNavigate()
 
   function handleClose() {
-    const historyIndex = window.history.state?.idx ?? 0
-
-    if (historyIndex > 0) {
-      navigate(-1)
-      return
-    }
-
     navigate(ROUTES.HOME, { replace: true })
   }
+  
   return (
     <div className={styles.layout}>
       <header className={styles.header}>

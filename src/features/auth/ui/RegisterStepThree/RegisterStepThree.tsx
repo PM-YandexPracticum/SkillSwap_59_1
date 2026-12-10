@@ -22,6 +22,7 @@ interface RegisterStepThreeProps {
   defaultValues: RegisterStepThreeValues
   onSubmit: (values: RegisterStepThreeValues) => void
   onBack: (values: RegisterStepThreeValues) => void
+  isBackDisabled?: boolean
 }
 
 const schema: yup.ObjectSchema<RegisterStepThreeValues> = yup.object({
@@ -54,6 +55,7 @@ export function RegisterStepThree({
   defaultValues,
   onSubmit,
   onBack,
+  isBackDisabled = false,
 }: RegisterStepThreeProps) {
   const categories = useAppSelector(selectCategories)
 
@@ -241,6 +243,7 @@ export function RegisterStepThree({
           mode="secondary"
           type="button"
           onClick={() => onBack(getValues())}
+          isDisabled={isBackDisabled}
         />
 
         <Button

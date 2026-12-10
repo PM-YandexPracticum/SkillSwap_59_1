@@ -10,6 +10,7 @@ export type IconName =
   | 'right'
   | 'logout'
   | 'moon'
+  | 'sun'
   | 'search'
   | 'chevronDown'
   | 'briefcase'
@@ -35,6 +36,9 @@ export type IconName =
   | 'message-text'
   | 'user'
   | 'lightbulb'
+  | 'lightbulb-large'
+  | 'avatar-register'
+  | 'add-image'
 interface IconProps {
   name: IconName
   className?: string

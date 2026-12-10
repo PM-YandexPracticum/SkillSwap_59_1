@@ -18,6 +18,7 @@
 .menuItem {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: var(--space-base);
   width: 100%;
   min-height: var(--size-xl);
@@ -29,10 +30,12 @@
 
 .menuItem:hover {
   background-color: var(--color-primary-hover);
+  color: var(--color-text-static);
 }
 
 .menuItemActive {
   background-color: var(--color-primary-hover);
+  color: var(--color-text-static);
 }
 
 .menuIcon {

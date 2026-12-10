@@ -23,7 +23,7 @@
   scroll-snap-align: start;
 }
 
-.arrow {
+.slider .arrow {
   position: absolute;
   top: 50%;
   display: flex;
@@ -37,19 +37,19 @@
   transform: translateY(-50%);
 }
 
+.arrow svg {
+  width: var(--size-xs);
+  height: var(--size-xs);
+}
+
 .previous {
   left: calc(-1 * var(--space-md));
 }
 
-.previous .arrowIcon {
+.previous svg {
   transform: rotate(180deg);
 }
 
 .next {
   right: calc(-1 * var(--space-md));
-}
-
-.arrowIcon {
-  width: var(--size-xs);
-  height: var(--size-xs);
 }

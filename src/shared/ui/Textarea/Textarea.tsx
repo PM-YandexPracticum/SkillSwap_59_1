@@ -9,7 +9,7 @@ import {
   type TextareaHTMLAttributes,
 } from 'react'
 import cn from 'classnames'
-import { Icon } from '@/shared/ui/Icon'
+import { Button } from '@/shared/ui/Button'
 import styles from './Textarea.module.css'
 
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
@@ -111,8 +111,13 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           />
 
           {editable && !isEditing && !readOnly && (
-            <button
-              type="button"
+            <Button
+              iconName="edit"
+              className={styles.editButton}
+              isLabelHidden
+              isDisabled={disabled}
+              label={`Редактировать: ${label}`}
+              mode="icon"
               onClick={() => {
                 setIsEditing(true)
                 const element = innerRef.current
@@ -123,12 +128,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
                 const end = element.value.length
                 element.setSelectionRange(end, end)
               }}
-              aria-label={`Редактировать: ${label}`}
-              className={styles.editButton}
-              disabled={disabled}
-            >
-              <Icon name="edit" className={styles.editIcon} />
-            </button>
+            />
           )}
         </div>
 

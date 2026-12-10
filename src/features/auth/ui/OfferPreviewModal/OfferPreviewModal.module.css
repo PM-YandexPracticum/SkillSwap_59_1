@@ -43,3 +43,9 @@
 .modal .doneButton {
   flex: 1;
 }
+
+.error {
+  font-size: var(--font-size-base);
+  text-align: center;
+  color: var(--color-text);
+}

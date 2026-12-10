@@ -1,12 +1,11 @@
-
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
 import { logout } from '@/features/auth/model/authSlice'
 import { ROUTES } from '@/shared/lib/constants'
 import { Avatar } from '@/shared/ui/Avatar'
-import { Icon } from '@/shared/ui/Icon'
 import { useAppDispatch } from '@/store/hooks'
+import { Button } from '@/shared/ui/Button'
 
 import styles from './UserMenu.module.css'
 
@@ -67,35 +66,23 @@ export function UserMenu({ userName, avatarUrl }: UserMenuProps) {
         onClick={() => setIsOpen((prev) => !prev)}
       >
         <span className={styles.userName}>{userName}</span>
-        <Avatar
-          src={avatarUrl ?? null}
-          alt={`Аватар пользователя ${userName}`}
-          size="s"
-        />
+        <Avatar src={avatarUrl ?? null} alt={`Аватар пользователя ${userName}`} size="s" />
       </button>
 
       {isOpen && (
-        <nav
-          id={menuId}
-          className={styles.menu}
-          aria-label="Навигация пользователя"
-        >
-          <Link
-            className={styles.item}
-            to={ROUTES.PROFILE}
-            onClick={() => setIsOpen(false)}
-          >
+        <nav id={menuId} className={styles.menu} aria-label="Навигация пользователя">
+          <Link className={styles.item} to={ROUTES.PROFILE} onClick={() => setIsOpen(false)}>
             <span>Личный кабинет</span>
           </Link>
 
-          <button
+          <Button
             className={styles.item}
-            type="button"
+            iconName="logout"
+            iconPosition="right"
+            label="Выйти из аккаунта"
             onClick={handleLogout}
-          >
-            <span>Выйти из аккаунта</span>
-            <Icon name="logout" className={styles.icon} />
-          </button>
+            mode="link"
+          />
         </nav>
       )}
     </div>

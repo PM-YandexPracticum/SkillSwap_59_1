@@ -44,6 +44,50 @@ export const loadUsers = createAsyncThunk<User[], void, { rejectValue: string }>
 
 export type RegisterUserData = Omit<User, 'id' | 'createdAt' | 'likesCount'>
 
+export type UserProfileChanges = Pick<User, 'email' | 'name' | 'birthDate' | 'gender' | 'cityId' | 'about' | 'avatarUrl'>
+
+export const updateUser = createAsyncThunk<
+  User,
+  { id: string; changes: UserProfileChanges },
+  { state: { users: UsersState }; rejectValue: string }
+>(
+  'users/updateUser',
+  async ({ id, changes }, { getState, rejectWithValue }) => {
+    const users = getState().users.items
+    const current = users.find((user) => user.id === id)
+    if (!current) return rejectWithValue('Пользователь не найден')
+
+    const email = changes.email.trim()
+    if (users.some((user) => user.id !== id && user.email.trim().toLowerCase() === email.toLowerCase())) {
+      return rejectWithValue('Email уже используется')
+    }
+
+    const profile = {
+      email,
+      name: changes.name,
+      birthDate: changes.birthDate,
+      gender: changes.gender,
+      cityId: changes.cityId,
+      about: changes.about,
+      avatarUrl: changes.avatarUrl,
+    }
+    const updated = { ...current, ...profile }
+    try {
+      const stored = localStorage.getItem(LOCAL_STORAGE_KEYS.REGISTERED_USERS)
+      const registeredUsers: User[] = stored ? JSON.parse(stored) : []
+      if (!Array.isArray(registeredUsers)) throw new Error('Некорректные данные')
+      const index = registeredUsers.findIndex((user) => user.id === id)
+      if (index !== -1) {
+        registeredUsers[index] = { ...registeredUsers[index], ...profile }
+        localStorage.setItem(LOCAL_STORAGE_KEYS.REGISTERED_USERS, JSON.stringify(registeredUsers))
+      }
+      return updated
+    } catch {
+      return rejectWithValue('Не удалось сохранить изменения. Попробуйте ещё раз')
+    }
+  },
+)
+
 export const registerUser = createAsyncThunk<User, RegisterUserData, { rejectValue: string }>(
   'users/registerUser',
   async (user, { rejectWithValue }) => {
@@ -87,6 +131,10 @@ const usersSlice = createSlice({
       .addCase(registerUser.rejected, (state, action) => {
         state.status = 'failed'
         state.error = action.payload ?? LOAD_USERS_ERROR
+      })
+      .addCase(updateUser.fulfilled, (state, action) => {
+        const index = state.items.findIndex((user) => user.id === action.payload.id)
+        if (index !== -1) state.items[index] = action.payload
       })
 
   },

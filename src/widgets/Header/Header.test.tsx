@@ -8,7 +8,7 @@ import { filtersReducer } from '@/features/filters'
 import { authReducer, selectAuthUser } from '@/features/auth'
 import { clearAuthUser, getAuthUser, saveAuthUser } from '@/features/auth/model/authUtils'
 import { useAppSelector } from '@/store/hooks'
-import { ROUTES } from '@/shared/lib/constants'
+import { LOCAL_STORAGE_KEYS, ROUTES } from '@/shared/lib/constants'
 import { Header } from './Header'
 import avatarPlaceholder from '@/shared/assets/icons/avatar-placeholder.svg'
 import { usersReducer } from '@/entities/user'
@@ -64,10 +64,14 @@ function ConnectedHeader() {
 describe('Проверка работы Header', () => {
   beforeEach(() => {
     clearAuthUser()
+    localStorage.removeItem(LOCAL_STORAGE_KEYS.THEME)
+    document.documentElement.removeAttribute('data-theme')
   })
 
   afterEach(() => {
     clearAuthUser()
+    localStorage.removeItem(LOCAL_STORAGE_KEYS.THEME)
+    document.documentElement.removeAttribute('data-theme')
   })
 
   it('Показывает кнопки входа и регистрации гостю', () => {
@@ -84,7 +88,7 @@ describe('Проверка работы Header', () => {
 
     expect(screen.getByRole('button', { name: 'Зарегистрироваться' })).toBeInTheDocument()
 
-    expect(screen.getByRole('button', { name: 'Сменить тему' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Включить темную тему' })).toBeInTheDocument()
 
     expect(screen.queryByRole('button', { name: 'Избранное' })).not.toBeInTheDocument()
 
@@ -117,7 +121,7 @@ describe('Проверка работы Header', () => {
       }),
     ).toHaveAttribute('src', mockUser.avatarUrl)
 
-    expect(screen.getByRole('button', { name: 'Сменить тему' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Включить темную тему' })).toBeInTheDocument()
 
     expect(screen.getByRole('button', { name: 'Уведомления' })).toBeInTheDocument()
 
@@ -223,7 +227,7 @@ describe('Проверка работы Header', () => {
 
     expect(screen.getByRole('button', { name: 'Зарегистрироваться' })).toBeInTheDocument()
 
-    expect(screen.getByRole('button', { name: 'Сменить тему' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Включить темную тему' })).toBeInTheDocument()
 
     expect(screen.queryByRole('button', { name: 'Меню пользователя' })).not.toBeInTheDocument()
 

@@ -105,7 +105,7 @@ describe('buildUserCards', () => {
           subtitle: 'Москва, 30 лет',
           teachTag: {
             id: 'subcategory_1',
-            label: 'Фотография',
+            label: 'Основы фотографии',
             color: '#F7E7F2',
           },
           learnTags: [

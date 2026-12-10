@@ -4,6 +4,7 @@ import { AppRouter } from './RouterProvider'
 import { configureStore } from '@reduxjs/toolkit'
 import { Provider } from 'react-redux'
 import { authReducer } from '@/features/auth'
+import { notificationsReducer } from '@/features/notifications'
 import { usersReducer } from '@/entities/user'
 import type { AuthUser } from '@/shared/types'
 
@@ -35,10 +36,13 @@ describe('error pages', () => {
       auth: authReducer,
       filters: (state = { filters: { searchQuery: '' } }) => state,
       users: usersReducer,
+      notifications: notificationsReducer,
     },
   })
+
   it('opens the 500 page and returns to the catalog', async () => {
     window.history.pushState({}, '', '/500')
+
     render(
       <Provider store={store}>
         <AppRouter />
@@ -46,42 +50,60 @@ describe('error pages', () => {
     )
 
     expect(
-      await screen.findByRole('heading', { name: 'На сервере произошла ошибка' }),
+      await screen.findByRole('heading', {
+        name: 'На сервере произошла ошибка',
+      }),
     ).toBeInTheDocument()
+
     fireEvent.click(screen.getByRole('button', { name: 'На главную' }))
-    expect(await screen.findByRole('heading', { name: 'Каталог' })).toBeInTheDocument()
+
+    expect(
+      await screen.findByRole('heading', { name: 'Каталог' }),
+    ).toBeInTheDocument()
+
     expect(window.location.pathname).toBe('/')
   })
 
   it('shows the 404 page for an unknown address', async () => {
     window.history.pushState({}, '', '/unknown-page')
+
     render(
       <Provider store={store}>
-        {' '}
         <AppRouter />
       </Provider>,
     )
 
-    expect(await screen.findByRole('heading', { name: 'Страница не найдена' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Страница не найдена' }),
+    ).toBeInTheDocument()
   })
 
   it('shows the 500 page when a component fails during rendering', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
+
     state.shouldThrow = true
     window.history.pushState({}, '', '/')
+
     render(
       <Provider store={store}>
-        {' '}
-        <AppRouter />{' '}
+        <AppRouter />
       </Provider>,
     )
 
     expect(
-      await screen.findByRole('heading', { name: 'На сервере произошла ошибка' }),
+      await screen.findByRole('heading', {
+        name: 'На сервере произошла ошибка',
+      }),
     ).toBeInTheDocument()
+
     state.shouldThrow = false
+
     fireEvent.click(screen.getByRole('button', { name: 'На главную' }))
-    expect(await screen.findByRole('heading', { name: 'Каталог' })).toBeInTheDocument()
+
+    expect(
+      await screen.findByRole('heading', { name: 'Каталог' }),
+    ).toBeInTheDocument()
+
     expect(window.location.pathname).toBe('/')
   })
 })
@@ -96,11 +118,19 @@ describe('protected routes', () => {
 
   function renderApp(path: string, user: AuthUser | null) {
     const store = configureStore({
-      reducer: { auth: authReducer, filters: (state = { filters: { searchQuery: '' } }) => state, users: usersReducer },
-      preloadedState: { auth: { user } },
+      reducer: {
+        auth: authReducer,
+        filters: (state = { filters: { searchQuery: '' } }) => state,
+        users: usersReducer,
+        notifications: notificationsReducer,
+      },
+      preloadedState: {
+        auth: { user },
+      },
     })
 
     window.history.pushState({}, '', path)
+
     render(
       <Provider store={store}>
         <AppRouter />
@@ -114,8 +144,11 @@ describe('protected routes', () => {
       renderApp(path, null)
 
       expect(
-        await screen.findByRole('heading', { name: 'С возвращением в SkillSwap!' }),
+        await screen.findByRole('heading', {
+          name: 'С возвращением в SkillSwap!',
+        }),
       ).toBeInTheDocument()
+
       expect(window.location.pathname).toBe('/login')
     },
   )
@@ -127,7 +160,10 @@ describe('protected routes', () => {
   ])('shows %s to an authorized user', async (path, title) => {
     renderApp(path, authUser)
 
-    expect(await screen.findByRole('heading', { name: title })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: title }),
+    ).toBeInTheDocument()
+
     expect(window.location.pathname).toBe(path)
   })
 })

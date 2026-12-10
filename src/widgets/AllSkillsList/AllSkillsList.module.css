@@ -17,4 +17,5 @@
 .iconSvg {
   width: var(--space-lg);
   height: var(--space-lg);
+  color: var(--color-text-static);
 }
