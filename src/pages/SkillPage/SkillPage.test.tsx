@@ -5,10 +5,6 @@ import { configureStore } from '@reduxjs/toolkit'
 import { Provider } from 'react-redux'
 import SkillPage from './SkillPage'
 import { ROUTES } from '@/shared/lib/constants'
-import { notificationsReducer } from '@/features/notifications'
-
-import styles from './SkillPage.module.css'
-
 
 vi.mock('@/shared/ui/Icon', () => ({
   Icon: () => <span data-testid="icon" />,
@@ -16,17 +12,6 @@ vi.mock('@/shared/ui/Icon', () => ({
 
 vi.mock('@/shared/ui/CardSlider', () => ({
   CardSlider: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-}))
-
-vi.mock('@/entities/notifications', () => ({
-  selectIsExchangeProposed: () => false,
-  proposeExchange: Object.assign(
-    vi.fn((args) => ({ type: 'notifications/proposeExchange', payload: args })),
-    {
-      fulfilled: { match: () => false },
-      rejected: { match: () => false },
-    },
-  ),
 }))
 
 vi.mock('@/entities/skill', () => ({
@@ -50,8 +35,17 @@ vi.mock('@/entities/skill', () => ({
     subcategoryId: 'sub_1',
     images: [],
   }),
-  SkillCard: ({ mainActions, additionalActions }: {mainActions: React.ReactNode, additionalActions: React.ReactNode }) => (
-    <div>{mainActions}{additionalActions}</div>
+  SkillCard: ({
+    mainActions,
+    additionalActions,
+  }: {
+    mainActions: React.ReactNode
+    additionalActions: React.ReactNode
+  }) => (
+    <div>
+      {mainActions}
+      {additionalActions}
+    </div>
   ),
 }))
 
@@ -78,31 +72,46 @@ vi.mock('@/features/auth', () => ({
   selectAuthUser: () => mockSelectAuthUser(),
 }))
 
-let mockIsFavoriteResult = false
-vi.mock('@/shared/hooks/useIsFavorite', () => ({
-  useIsFavorite: () => (_userId: string | null, _authorId: string) => mockIsFavoriteResult,
-}))
-
+let mockFavoriteIds: string[] = []
 vi.mock('@/features/favorites', () => ({
   toggleLike: (payload: { currentUserId: string; userId: string }) => ({
     type: 'favorites/toggleLike',
     payload,
   }),
+  favoritesSelector: (): string[] => mockFavoriteIds,
+}))
+
+let mockIsExchangeProposed = false
+vi.mock('@/features/notifications', () => ({
+  selectIsExchangeProposed: () => mockIsExchangeProposed,
+  proposeExchange: Object.assign(
+    vi.fn(
+      (args: { fromUserId: string; skillId: string; skillTitle: string; recipientId: string }) => ({
+        type: 'notifications/proposeExchange',
+        payload: args,
+      }),
+    ),
+    {
+      fulfilled: { match: () => true },
+      rejected: { match: () => false },
+    },
+  ),
 }))
 
 function createTestStore() {
   return configureStore({
     reducer: {
       favorites: (state = { favoritesIds: {} }) => state,
-      notifications: notificationsReducer,
+      notifications: (state = {}) => state,
     },
   })
 }
 
-describe('SkillPage - Лайки', () => {
+describe('SkillPage - Лайки и обмен', () => {
   beforeEach(() => {
     mockSelectAuthUser.mockReset()
-    mockIsFavoriteResult = false
+    mockFavoriteIds = []
+    mockIsExchangeProposed = false
   })
 
   function renderSkillPage(user: { id: string; name: string } | null) {
@@ -150,24 +159,27 @@ describe('SkillPage - Лайки', () => {
   it('гость кликает на кнопку предложения - уходит на вход', () => {
     renderSkillPage(null)
 
-    const exchangeBtn = screen.getByRole('button', { name: 'Предложить обмен'})
+    const exchangeBtn = screen.getByRole('button', { name: 'Предложить обмен' })
     fireEvent.click(exchangeBtn)
 
     expect(screen.getByRole('heading', { name: 'Страница входа' })).toBeInTheDocument()
   })
 
-  it('авторизованный юзер кликает на кнопку предложения - меняется кнопка', async () => {
+  it('авторизованный юзер кликает на кнопку предложения - открывается модалка', async () => {
     renderSkillPage({ id: 'user_1', name: 'Тест' })
 
-    const exchangeBtn = screen.getByRole('button', { name: 'Предложить обмен'})
+    const exchangeBtn = screen.getByRole('button', { name: 'Предложить обмен' })
     fireEvent.click(exchangeBtn)
 
-    expect(await screen.findByRole('button', { name: 'Обмен предложен' })).toBeDisabled()
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByText(/Вы предложили обмен пользователю/)).toBeInTheDocument()
   })
 
-  it('у авторизованного юзера остутствует кнопка своего навыка', () => {
+  it('у авторизованного юзера отсутствует кнопка своего навыка', () => {
     renderSkillPage({ id: 'author_1', name: 'Тест' })
-    expect(screen.queryByRole('button', { name: 'Предложить обмен' })).toHaveClass(styles.visuallyHidden)
-  })
 
+    const btn = screen.queryByRole('button', { name: 'Предложить обмен' })
+    expect(btn).toBeInTheDocument()
+    expect(btn?.className).toMatch(/visuallyHidden/)
+  })
 })
