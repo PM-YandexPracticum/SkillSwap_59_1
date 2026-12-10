@@ -35,7 +35,7 @@ const rule = new Intl.PluralRules('ru-RU');
 export function calcAge(birthDate: string) {
   const today = new Date();
   const birth = new Date(birthDate);
-  
+
   if (Number.isNaN(birth.getTime())) {
     throw new Error(`Invalid birth date: ${birthDate}`);
   }
@@ -50,3 +50,4 @@ export function calcAge(birthDate: string) {
 
   return `${age} ${ageForms[rule.select(age)]}`;
 }
+

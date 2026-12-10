@@ -2,7 +2,7 @@ import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import { fetchUsers } from '@/api/users'
 import type { User } from '@/shared/types'
 import { generateId } from '@/shared/lib/helpers'
-import { LOCAL_STORAGE_KEYS } from '@/shared/lib/constants'
+import { getStorageItem, setStorageItem } from '@/shared/lib/storage'
 
 export type UsersStatus = 'idle' | 'loading' | 'succeeded' | 'failed'
 
@@ -26,7 +26,7 @@ function getErrorMessage(error: unknown): string {
 
 const concatUsers = async () => {
   const users = await fetchUsers()
-  const registeredUsers = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEYS.REGISTERED_USERS) || '[]')
+  const registeredUsers = getStorageItem<User[]>('REGISTERED_USERS', [])
   return [...users, ...registeredUsers]
 
 }
@@ -73,13 +73,12 @@ export const updateUser = createAsyncThunk<
     }
     const updated = { ...current, ...profile }
     try {
-      const stored = localStorage.getItem(LOCAL_STORAGE_KEYS.REGISTERED_USERS)
-      const registeredUsers: User[] = stored ? JSON.parse(stored) : []
+      const registeredUsers = getStorageItem<User[]>('REGISTERED_USERS', [])
       if (!Array.isArray(registeredUsers)) throw new Error('Некорректные данные')
       const index = registeredUsers.findIndex((user) => user.id === id)
       if (index !== -1) {
         registeredUsers[index] = { ...registeredUsers[index], ...profile }
-        localStorage.setItem(LOCAL_STORAGE_KEYS.REGISTERED_USERS, JSON.stringify(registeredUsers))
+        setStorageItem('REGISTERED_USERS', registeredUsers)
       }
       return updated
     } catch {
@@ -92,9 +91,9 @@ export const registerUser = createAsyncThunk<User, RegisterUserData, { rejectVal
   'users/registerUser',
   async (user, { rejectWithValue }) => {
     try {
-      const addUserToLocalStorage: User = { ...user, id: generateId(), likesCount: 0, createdAt: new Date().toISOString()}
-      const registeredUsers = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEYS.REGISTERED_USERS) || '[]')
-      localStorage.setItem(LOCAL_STORAGE_KEYS.REGISTERED_USERS, JSON.stringify([...registeredUsers, addUserToLocalStorage]))
+      const addUserToLocalStorage: User = { ...user, id: generateId(), likesCount: 0, createdAt: new Date().toISOString() }
+      const registeredUsers = getStorageItem<User[]>('REGISTERED_USERS', [])
+      setStorageItem('REGISTERED_USERS', [...registeredUsers, addUserToLocalStorage])
       return addUserToLocalStorage
     } catch (error) {
       return rejectWithValue(getErrorMessage(error))
