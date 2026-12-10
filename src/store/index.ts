@@ -6,25 +6,22 @@ import { favoritesReducer } from '@/features/favorites'
 import { filtersReducer } from '@/features/filters'
 import { authReducer } from '@/features/auth'
 import { notificationsReducer } from '@/features/notifications'
-import { LOCAL_STORAGE_KEYS } from '@/shared/lib/constants'
+import { getStorageItem, setStorageItem } from '@/shared/lib/storage'
 
 type FavoritesByUser = Record<string, string[]>
 
 export const loadFavoritesFromStorage = (): FavoritesByUser => {
   try {
-    const data = localStorage.getItem(LOCAL_STORAGE_KEYS.FAVORITES)
+    const data = getStorageItem('FAVORITES', null)
 
-    if (!data) return {}
-
-    const parsedData: unknown = JSON.parse(data)
     // Старый формат не содержит информации о владельце избранного.
-    if (!parsedData || typeof parsedData !== 'object' || Array.isArray(parsedData)) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
       return {}
     }
 
     const favorites: FavoritesByUser = {}
 
-    for (const [userId, ids] of Object.entries(parsedData)) {
+    for (const [userId, ids] of Object.entries(data)) {
       if (Array.isArray(ids) && ids.every((id) => typeof id === 'string')) {
         favorites[userId] = ids
       }
@@ -70,7 +67,7 @@ export const attachFavoritesPersistence = (appStore: FavoritesStoreLike): void =
     prevFavoritesIds = nextFavoritesIds
 
     try {
-      localStorage.setItem(LOCAL_STORAGE_KEYS.FAVORITES, JSON.stringify(nextFavoritesIds))
+      setStorageItem('FAVORITES', nextFavoritesIds)
     } catch {
       // Хранилище недоступно или переполнено: избранное продолжает работать до перезагрузки.
     }

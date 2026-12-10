@@ -2,7 +2,7 @@ import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import { fetchSkills } from '@/api/skills'
 import type { Skill } from './types'
 import { generateId } from '@/shared/lib/helpers'
-import { LOCAL_STORAGE_KEYS } from '@/shared/lib/constants'
+import { getStorageItem, setStorageItem } from '@/shared/lib/storage'
 
 export type SkillsStatus = 'idle' | 'loading' | 'succeeded' | 'failed'
 
@@ -27,9 +27,8 @@ export const loadSkills = createAsyncThunk<Skill[], void, { rejectValue: string 
   async (_, { rejectWithValue }) => {
     try {
       const skills = await fetchSkills()
-      const registeredSkills: Skill[] = JSON.parse(
-        localStorage.getItem(LOCAL_STORAGE_KEYS.REGISTERED_SKILLS) || '[]',
-      )
+      const registeredSkills: Skill[] =
+        getStorageItem('REGISTERED_SKILLS', [])
       return [...skills, ...registeredSkills]
     } catch (error) {
       return rejectWithValue(
@@ -51,13 +50,12 @@ export const addSkill = createAsyncThunk<Skill, AddSkillData, { rejectValue: str
         createdAt: new Date().toISOString(),
       }
 
-      const registeredSkills: Skill[] = JSON.parse(
-        localStorage.getItem(LOCAL_STORAGE_KEYS.REGISTERED_SKILLS) || '[]',
-      )
+      const registeredSkills: Skill[] =
+        getStorageItem('REGISTERED_SKILLS', [])
 
-      localStorage.setItem(
-        LOCAL_STORAGE_KEYS.REGISTERED_SKILLS,
-        JSON.stringify([...registeredSkills, newSkill]),
+      setStorageItem(
+        'REGISTERED_SKILLS',
+        [...registeredSkills, newSkill],
       )
 
       return newSkill

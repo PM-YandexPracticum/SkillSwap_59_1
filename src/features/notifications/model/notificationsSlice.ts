@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSelector, createSlice } from '@reduxjs/toolkit'
 import type { PayloadAction } from '@reduxjs/toolkit'
-import { LOCAL_STORAGE_KEYS } from '@/shared/lib/constants'
+import { getStorageItem, setStorageItem, type StorageKeys } from '@/shared/lib/storage'
 import type { AppNotification, ExchangeRequest } from './types'
 
 export interface NotificationsState {
@@ -22,29 +22,18 @@ export interface ProposeExchangeArgs {
 
 export type ProposeExchangeError = 'already_proposed'
 
-const loadList = <T>(key: string): T[] => {
-  try {
-    const raw = localStorage.getItem(key)
-    if (!raw) return []
-
-    const parsed: unknown = JSON.parse(raw)
-    return Array.isArray(parsed) ? (parsed as T[]) : []
-  } catch {
-    return []
-  }
+const loadList = <T>(key: StorageKeys): T[] => {
+  const data = getStorageItem<T[]>(key, [])
+  return Array.isArray(data) ? data : []
 }
 
-const saveList = (key: string, list: unknown[]) => {
-  try {
-    localStorage.setItem(key, JSON.stringify(list))
-  } catch {
-    // хранилище недоступно, приложение продолжает работать без сохранения
-  }
+const saveList = (key: StorageKeys, list: unknown[]) => {
+  setStorageItem(key, list)
 }
 
 const persist = (state: NotificationsState) => {
-  saveList(LOCAL_STORAGE_KEYS.REQUESTS, state.requests)
-  saveList(LOCAL_STORAGE_KEYS.NOTIFICATIONS, state.items)
+  saveList('REQUESTS', state.requests)
+  saveList('NOTIFICATIONS', state.items)
 }
 
 const createId = (prefix: string) =>
@@ -57,8 +46,8 @@ const getUserRequestIds = (state: NotificationsState, userId: string) =>
   )
 
 const getInitialState = (): NotificationsState => ({
-  requests: loadList<ExchangeRequest>(LOCAL_STORAGE_KEYS.REQUESTS),
-  items: loadList<AppNotification>(LOCAL_STORAGE_KEYS.NOTIFICATIONS),
+  requests: loadList<ExchangeRequest>('REQUESTS'),
+  items: loadList<AppNotification>('NOTIFICATIONS'),
   isPanelOpen: false,
 })
 

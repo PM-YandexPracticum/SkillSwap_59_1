@@ -1,10 +1,10 @@
-import { LOCAL_STORAGE_KEYS } from '@/shared/lib/constants'
+import { getStorageItem, setStorageItem } from '@/shared/lib/storage'
 
 export type Theme = 'light' | 'dark'
 
 export function getStoredTheme(): Theme {
   try {
-    const theme = localStorage.getItem(LOCAL_STORAGE_KEYS.THEME)
+    const theme = getStorageItem('THEME', null)
 
     return theme === 'dark' ? 'dark' : 'light'
   } catch {
@@ -14,7 +14,7 @@ export function getStoredTheme(): Theme {
 
 export function saveTheme(theme: Theme): void {
   try {
-    localStorage.setItem(LOCAL_STORAGE_KEYS.THEME, theme)
+    setStorageItem<Theme>('THEME', theme)
   } catch {
     // Переключение темы работает даже при недоступном localStorage
   }
