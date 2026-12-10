@@ -59,6 +59,10 @@
   overflow-wrap: anywhere;
 }
 
+.about p:last-child {
+  white-space: pre-line;
+}
+
 .contacts {
   display: flex;
   flex-direction: column;
