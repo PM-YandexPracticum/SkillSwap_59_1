@@ -12,8 +12,7 @@ import {
 } from '@/entities/skill'
 import { selectUserById, selectUsers, selectUsersStatus, UserCard } from '@/entities/user'
 
-import { useIsFavorite } from '@/shared/hooks/useIsFavorite'
-import { toggleLike } from '@/features/favorites'
+import { toggleLike, favoritesSelector } from '@/features/favorites'
 import { selectAuthUser } from '@/features/auth'
 import { proposeExchange, selectIsExchangeProposed } from '@/features/notifications'
 
@@ -30,7 +29,6 @@ import { Button } from '@/shared/ui/Button'
 import styles from './SkillPage.module.css'
 import cn from 'classnames'
 
-
 export default function SkillPage() {
   const dispatch = useAppDispatch()
   const { id } = useParams<{ id: string }>()
@@ -44,7 +42,8 @@ export default function SkillPage() {
     skill ? selectUserById(state, skill.authorId) : undefined,
   )
   const currentUser = useAppSelector(selectAuthUser)
-  const isFavorite = useIsFavorite()
+  const favoriteIds = useAppSelector((state) => favoritesSelector(state, currentUser?.id ?? null))
+  const isLiked = (userId: string) => favoriteIds.includes(userId)
 
   const skills = useAppSelector(selectSkills)
   const users = useAppSelector(selectUsers)
@@ -126,9 +125,9 @@ export default function SkillPage() {
         fromUserId: currentUser.id,
         skillId: skill.id,
         skillTitle: skill.title,
-        recipientId: skill.authorId
-      })
-    );
+        recipientId: skill.authorId,
+      }),
+    )
 
     if (proposeExchange.fulfilled.match(result)) {
       setIsInfoOpen(true)
@@ -168,11 +167,14 @@ export default function SkillPage() {
             subcategoryName={teachTag.label}
             mainActions={
               <Button
-                className={cn(styles.exchangeButton, currentUser?.id === skill.authorId && styles.visuallyHidden)}
-                label={isExchangeRequested ? "Обмен предложен" : "Предложить обмен"}
-                iconPosition='left'
-                iconName={isExchangeRequested ? "clock" : undefined}
-                mode={isExchangeRequested ? "secondary": "primary"}
+                className={cn(
+                  styles.exchangeButton,
+                  currentUser?.id === skill.authorId && styles.visuallyHidden,
+                )}
+                label={isExchangeRequested ? 'Обмен предложен' : 'Предложить обмен'}
+                iconPosition="left"
+                iconName={isExchangeRequested ? 'clock' : undefined}
+                mode={isExchangeRequested ? 'secondary' : 'primary'}
                 onClick={handleClickExchange}
                 isDisabled={isExchangeRequested ? true : false}
               />
@@ -183,9 +185,7 @@ export default function SkillPage() {
                   className={styles.iconButton}
                   label="Лайк"
                   mode="icon"
-                  iconName={
-                    isFavorite(currentUser?.id ?? null, author?.id ?? '') ? 'heart-filled' : 'heart'
-                  }
+                  iconName={isLiked(author.id) ? 'heart-filled' : 'heart'}
                   isLabelHidden
                   onClick={() => {
                     if (!currentUser) {
@@ -216,10 +216,12 @@ export default function SkillPage() {
           />
           <InfoModal
             isOpen={isInfoOpen}
-            onClose={() => {setIsInfoOpen(false)}}
-            icon = {<Icon name="bell-large" />}
+            onClose={() => {
+              setIsInfoOpen(false)
+            }}
+            icon={<Icon name="bell-large" />}
             title={`Вы предложили обмен пользователю: ${author.name}`}
-            text='Теперь дождитесь подтверждения. Вам придёт уведомление'
+            text="Теперь дождитесь подтверждения. Вам придёт уведомление"
           />
         </div>
       </div>
@@ -249,8 +251,8 @@ export default function SkillPage() {
                       subtitle={`${relatedCity.name}, ${calcAge(relatedAuthor.birthDate)}`}
                       teachTag={{ ...relatedTeachTag, label: relatedSkill.title }}
                       learnTags={tags.filter((tag) => relatedAuthor.wantsToLearn.includes(tag.id))}
-                      likesCount={relatedAuthor.likesCount}
-                      isLiked={isFavorite(currentUser?.id ?? null, relatedAuthor?.id ?? '')}
+                      likesCount={relatedAuthor.likesCount + +isLiked(relatedAuthor.id)}
+                      isLiked={isLiked(relatedAuthor.id)}
                       onLikeClick={() => {
                         if (!currentUser) {
                           navigate(ROUTES.LOGIN, { state: { from: location.pathname } })
